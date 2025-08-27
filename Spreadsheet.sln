@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36414.22 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spreadsheet", "Spreadsheet\Spreadsheet.csproj", "{368F4C39-E380-4452-A233-7564829EC498}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Formula", "Formula\Formula.csproj", "{D50B4536-4B33-4489-86AB-8BDF81BAE079}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
@@ -18,15 +18,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{368F4C39-E380-4452-A233-7564829EC498}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{368F4C39-E380-4452-A233-7564829EC498}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{368F4C39-E380-4452-A233-7564829EC498}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{368F4C39-E380-4452-A233-7564829EC498}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D50B4536-4B33-4489-86AB-8BDF81BAE079}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D50B4536-4B33-4489-86AB-8BDF81BAE079}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D50B4536-4B33-4489-86AB-8BDF81BAE079}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D50B4536-4B33-4489-86AB-8BDF81BAE079}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {98B69CEF-B1E1-4B32-95D4-30AA545D14D9}
+		SolutionGuid = {8CD13247-839E-4FE1-9704-5BFAB7C1E54F}
 	EndGlobalSection
 EndGlobal
