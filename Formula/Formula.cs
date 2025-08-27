@@ -3,11 +3,12 @@
 // See the LICENSE file in the project root for more information.
 
 namespace CS3500.Formula;
+
 /// <summary>
-///  FIXME:
+///  FIXME:.
 /// </summary>
-/// <param name="Formula"> FIXME: </param>
-public class Formula(string Formula)
+/// <param name="Formula"> FixME:. </param>
+public class Formula(string formula)
 {
 
 }
