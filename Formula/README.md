@@ -11,6 +11,7 @@ This project contains the Formula logic for checking the validity of formulas. T
 ## Extra Thoughts
 I believe this project will take me 8 hours to complete. 
 
+#### personal note
 Using the following idea provided by the handout for the assignment:
 
  - use the provided helper method to split the string into tokens
