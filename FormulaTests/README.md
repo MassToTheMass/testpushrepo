@@ -20,6 +20,6 @@ This project contains the Formula tests for the Formula project. There is a file
 ---
 ## Log
 
-9/3/2025 - Added ReadME with info
-8/28/2025 - Submitted all FormulaTests
-8/20/2025 - Started Working on FormulaTests
+9/3/2025 - Added ReadME with info\
+8/28/2025 - Submitted all FormulaTests\
+8/20/2025 - Started Working on FormulaTests\
