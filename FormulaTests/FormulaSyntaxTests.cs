@@ -306,4 +306,21 @@ public class FormulaSyntaxTests
     {
         _ = new Formula("(3 + A1)");
     }
+
+    /// <summary>
+    ///  <para>
+    ///   The following is a test that makes sure the correct variables are returned from the GetVariables method.
+    ///  </para>
+    ///  <remarks>
+    ///   The formula used in this test is "A1 + B2 - C3 * D4 / E5 + A1". and should return the variables A1, B2, C3, D4, and E5.
+    ///  </remarks>
+    ///  </summary>
+    [TestMethod]
+    public void GetVariables_TestGetVariables_Valid( )
+    {
+        Formula formula = new Formula("A1 + B2 - C3 * D4 / E5 + A1");
+        HashSet<string> expectedVariables = new HashSet<string> { "A1", "B2", "C3", "D4", "E5" };
+        HashSet<string> actualVariables = new HashSet<string>(formula.GetVariables());
+        CollectionAssert.AreEquivalent(expectedVariables.ToList(), actualVariables.ToList());
+    }
 }
