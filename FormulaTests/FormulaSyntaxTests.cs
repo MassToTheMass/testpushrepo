@@ -211,6 +211,18 @@ public class FormulaSyntaxTests
         _ = new Formula("6+C14");
     }
 
+    /// <summary>
+    ///  <para>
+    ///    This test makes sure that a formula ending with an operator is not accepted by the constructor.
+    ///    (The constructor should throw an exception).
+    /// </para>
+    /// </summary>
+    [TestMethod]
+    public void FormulaConstructor_TestLastTokenOperator_Invalid()
+    {
+        Assert.ThrowsException<FormulaFormatException>( ( ) => (_ = new Formula("6+C14-")));
+    }
+
     // --- Tests for Parentheses/Operator Following Rule ---
 
     /// <summary>
@@ -298,6 +310,53 @@ public class FormulaSyntaxTests
 
     /// <summary>
     ///  <para>
+    ///   This test makes sure that a formula with an opening paranthases followed immidiately by a closing parantheses is not accepted by the constructor.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void FormulaConstructor_TestClosingParanthesesFollowingOpeningParantheses_Invalid()
+    {
+        Assert.ThrowsException<FormulaFormatException>( ( ) => _ = new Formula("5 + () + 3"));
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This test makes sure that a formula with a number following another number fails the constructor.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void FormulaConstructor_TestNumberFollowingNumber_Invalid()
+    {
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 3 + 2"));
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This test makes sure that a formula with an operator following another operator fails throws a FormulaFormatException.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void FormulaConstructor_TestOperatorFollowingOperator_Invalid()
+    {
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("1 + + 1"));
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This test makes sure that a formula with an opening paranthases folloiwng a closing parantheses fails the constructor.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void FormulaConstructor_TestOpeningParanthesesFollowingClosingParantheses_Invalid()
+    {
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("(5 + 3)(2 + 1)"));
+    }
+
+
+    // --- Tests for Other functions in the formula class ---
+
+    /// <summary>
+    ///  <para>
     ///   The following is a test that makes sure the correct variables are returned from the GetVariables method.
     ///  </para>
     ///  <remarks>
@@ -311,5 +370,19 @@ public class FormulaSyntaxTests
         HashSet<string> expectedVariables = new HashSet<string> { "A1", "B2", "C3", "D4", "E5" };
         HashSet<string> actualVariables = new HashSet<string>(formula.GetVariables());
         CollectionAssert.AreEquivalent(expectedVariables.ToList(), actualVariables.ToList());
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This test makes sure that the canonical form function returns the correct cannonical form of a formula.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void ToString_TestCanonicalForm_Valid( )
+    {
+        Formula formula = new ("a1 + 2 - c3 *D4 /5 + A1");
+        string expectedCanonicalForm = "A1+2-C3*D4/5+A1";
+        string actualCanonicalForm = formula.ToString();
+        Assert.AreEqual(expectedCanonicalForm, actualCanonicalForm);
     }
 }

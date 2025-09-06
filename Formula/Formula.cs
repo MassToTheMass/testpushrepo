@@ -110,6 +110,9 @@ public class Formula
 
         // Check for tokens that follow numbers, variables, and closing parenthases
         CheckTokensFollowingOperators(tokens);
+
+        // Convert the tokens to a cannonical form and store it in the cannonicalForm field.
+        ConvertToCannonicalForm(tokens);
     }
 
     /// <summary>
@@ -166,7 +169,7 @@ public class Formula
     ///   Check the tokens to make sure there is at least one token.
     ///  </para>
     /// </summary>
-    private void CheckForEmptyTokens(List<string> tokens)
+    private static void CheckForEmptyTokens(List<string> tokens)
     {
         if (tokens.Count == 0)
         {
@@ -183,7 +186,7 @@ public class Formula
     ///   As well as telling whether the paranthases are simply balanced.
     ///  </remarks>
     /// </summary>
-    private void CheckForBalancedParanthases(List<string> tokens)
+    private static void CheckForBalancedParanthases(List<string> tokens)
     {
         int paranthasesCounter = 0;
         foreach (string token in tokens)
@@ -223,7 +226,7 @@ public class Formula
     ///   <item>variables</item>
     ///  </remarks>
     /// </summary>
-    private void CheckForValidTokens(List<string> tokens)
+    private static void CheckForValidTokens(List<string> tokens)
     {
         foreach (string token in tokens)
         {
@@ -244,7 +247,7 @@ public class Formula
     ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
     ///  </para>
     /// </summary>
-    private void CheckFirstTokenValid(string token)
+    private static void CheckFirstTokenValid(string token)
     {
         if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
         {
@@ -258,9 +261,9 @@ public class Formula
     ///   ie. it must be a valid token and must not be an operator or an opening paranthases.
     ///  </para>
     /// </summary>
-    private void CheckLastTokenValid(string token)
+    private static void CheckLastTokenValid(string token)
     {
-        if (token == "+" && token == "-" && token == "*" && token == "/" && token == "(")
+        if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
         {
             throw new FormulaFormatException($"The last token {token} is not a valid last token.");
         }
@@ -275,7 +278,7 @@ public class Formula
     ///     <item>opening paranthases</item>
     ///  </para>
     /// </summary>
-    private void CheckTokensFollowingNumbers(List<string> tokens)
+    private static void CheckTokensFollowingNumbers(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
         for (int i = 0; i < tokens.Count - 1; i++)
@@ -303,7 +306,7 @@ public class Formula
     ///   <item>closing parenthases</item>
     ///  </para>
     /// </summary>
-    private void CheckTokensFollowingOperators(List<string> tokens)
+    private static void CheckTokensFollowingOperators(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
         for (int i = 0; i < tokens.Count - 1; i++)
@@ -320,41 +323,6 @@ public class Formula
                 }
             }
         }
-    }
-
-    /// <summary>
-    ///   <para>
-    ///     Returns a string representation of a canonical form of the formula.
-    ///   </para>
-    ///   <para>
-    ///     The string will contain no spaces.
-    ///   </para>
-    ///   <para>
-    ///     If the string is passed to the Formula constructor, the new Formula f 
-    ///     will be such that this.ToString() == f.ToString().
-    ///   </para>
-    ///   <para>
-    ///     All of the variables in the string will be normalized.  This
-    ///     means capital letters.
-    ///   </para>
-    ///   <para>
-    ///       For example:
-    ///   </para>
-    ///   <code>
-    ///       new("x1 + y1").ToString() should return "X1+Y1"
-    ///       new("X1 + 5.0000").ToString() should return "X1+5".
-    ///   </code>
-    ///   <para>
-    ///     This code should execute in O(1) time.
-    ///   <para>
-    /// </summary>
-    /// <returns>
-    ///   A canonical version (string) of the formula. All "equal" formulas
-    ///   should have the same value here.
-    /// </returns>
-    public override string ToString()
-    {
-        return cannonicalForm;
     }
 
     /// <summary>
@@ -433,6 +401,67 @@ public class Formula
         }
 
         return results;
+    }
+
+    /// <summary>
+    ///   <para>
+    ///     Returns a string representation of a canonical form of the formula.
+    ///   </para>
+    ///   <para>
+    ///     The string will contain no spaces.
+    ///   </para>
+    ///   <para>
+    ///     If the string is passed to the Formula constructor, the new Formula
+    ///     will be such that this.ToString() == f.ToString().
+    ///   </para>
+    ///   <para>
+    ///     All of the variables in the string will be normalized.  This
+    ///     means capital letters.
+    ///   </para>
+    ///   <para>
+    ///       For example:
+    ///   </para>
+    ///   <code>
+    ///       new("x1 + y1").ToString() should return "X1+Y1"
+    ///       new("X1 + 5.0000").ToString() should return "X1+5".
+    ///   </code>
+    ///   <para>
+    ///     This code should execute in O(1) time.
+    ///   <para>
+    /// </summary>
+    /// <returns>
+    ///   A canonical version (string) of the formula. All "equal" formulas
+    ///   should have the same value here.
+    /// </returns>
+    public override string ToString()
+    {
+        return cannonicalForm;
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function converts the tokens that are given to a connonical form and stores it in the cannonicalForm field.
+    ///   This allows us to later grab the cannonical form in O(1) time.
+    ///  </para>
+    /// </summary>
+    private void ConvertToCannonicalForm(List<string> tokens)
+    {
+        foreach (string token in tokens)
+        {
+            if (IsVar(token))
+            {
+                cannonicalForm += token.ToUpper();
+            }
+            else if (IsNumber(token))
+            {
+                double number = double.Parse(token);
+                cannonicalForm += number.ToString();
+            }
+            else
+            {
+                cannonicalForm += token;
+            }
+        }
     }
 }
 
