@@ -22,21 +22,10 @@ using CS3500.Formula; // Change this using statement to use different formula im
 [TestClass]
 public class FormulaSyntaxTests
 {
-    // --- Tests for One Token Rule ---
-
-    /// <summary>
-    ///   <para>
-    ///     This test makes sure the right kind of exception is thrown
-    ///     when trying to create a formula with no tokens.
-    ///   </para>
-    ///   <remarks>
-    ///    This test should throw a FormulaFormatException, because the empty string is an invalid formula.
-    ///   </remarks>
-    /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestNoTokens_Invalid( )
+    public void FormulaConstructor_TestNoTokens_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula( string.Empty ) );
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula(string.Empty));
     }
 
     /// <summary>
@@ -82,9 +71,9 @@ public class FormulaSyntaxTests
     /// </remarks>
     /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestDollarSignToken_Invalid( )
+    public void FormulaConstructor_TestDollarSignToken_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula( "5 + 2$" ) );
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 + 2$"));
     }
 
     // --- Tests for Closing Parenthesis Rule
@@ -100,9 +89,9 @@ public class FormulaSyntaxTests
     ///  </remarks>
     /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestClosingParanthesisOnly_Invalid( )
+    public void FormulaConstructor_TestClosingParanthesisOnly_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula( "5 + 2)" ) );
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 + 2)"));
     }
 
     // --- Tests for Balanced Parentheses Rule
@@ -132,9 +121,9 @@ public class FormulaSyntaxTests
     /// </remarks>
     /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestUnbalancedParanthesis_Invalid( )
+    public void FormulaConstructor_TestUnbalancedParanthesis_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula( "(5 + 2 * (3 - 1)" ) );
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("(5 + 2 * (3 - 1)"));
     }
 
     // --- Tests for First Token Rule ---
@@ -198,9 +187,9 @@ public class FormulaSyntaxTests
     ///   </remarks>
     /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestFirstTokenOperator_Invalid( )
+    public void FormulaConstructor_TestFirstTokenOperator_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula("+1+1"));
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("+1+1"));
     }
 
     // --- Tests for  Last Token Rule ---
@@ -267,9 +256,9 @@ public class FormulaSyntaxTests
     ///  </remarks>
     /// </summary>
     [TestMethod]
-    public void FormulaConstructor_TestOperatorFollowingParanthases_Invalid( )
+    public void FormulaConstructor_TestOperatorFollowingParanthases_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 (+ 3)"));
+        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 (+ 3)"));
     }
 
     // --- Tests for Extra Following Rule ---

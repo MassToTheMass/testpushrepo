@@ -17,6 +17,7 @@
 namespace CS3500.Formula;
 
 using System.Diagnostics.Metrics;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.RegularExpressions;
 
 /// <summary>
@@ -54,6 +55,8 @@ public class Formula
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
     private const string NumberRegExPattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
+
+    private string cannonicalForm = string.Empty;
 
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
@@ -107,6 +110,55 @@ public class Formula
 
         // Check for tokens that follow numbers, variables, and closing parenthases
         CheckTokensFollowingOperators(tokens);
+    }
+
+    /// <summary>
+    ///   <para>
+    ///     Returns a set of all the variables in the formula.
+    ///   </para>
+    ///   <remarks>
+    ///     Important: no variable may appear more than once in the returned set, even
+    ///     if it is used more than once in the Formula.
+    ///   </remarks>
+    ///   <para>
+    ///     For example, if N is a method that converts all the letters in a string to upper case:
+    ///   </para>
+    ///   <list type="bullet">
+    ///     <item>new("x1+y1*z1").GetVariables() should enumerate "X1", "Y1", and "Z1".</item>
+    ///     <item>new("x1+X1"   ).GetVariables() should enumerate "X1".</item>
+    ///   </list>
+    /// </summary>
+    /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
+    public ISet<string> GetVariables()
+    {
+        List<string> tokens = GetTokens(cannonicalForm);
+        HashSet<string> variables = [];
+        foreach (string token in tokens)
+        {
+            if (IsVar(token))
+            {
+                variables.Add(token.ToUpper());
+            }
+        }
+
+        return variables;
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks to see if the given token is a valid token.
+    ///  </para>
+    /// </summary>
+    private static bool IsValidToken(string token)
+    {
+        if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -188,28 +240,15 @@ public class Formula
 
     /// <summary>
     ///  <para>
-    ///   Checks to see if the given token is a valid token.
-    ///  </para>
-    /// </summary>
-    private static bool IsValidToken(string token)
-    {
-        if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
-        {
-            return true;
-        }
-    }
-
-    /// <summary>
-    ///  <para>
     ///   Checks the first token to see if it specifically is a valid token.
     ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
     ///  </para>
     /// </summary>
     private void CheckFirstTokenValid(string token)
     {
-        if (IsValidToken((string)token) && (token != "+" && token != "-" && token != "*" && token != "/" && token != ")"))
+        if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
         {
-            throw new FormulaFormatException($"The first token {token} is not a valid first token.");
+                throw new FormulaFormatException($"The first token {token} is not a valid first token.");
         }
     }
 
@@ -221,7 +260,7 @@ public class Formula
     /// </summary>
     private void CheckLastTokenValid(string token)
     {
-        if (IsValidToken((string)token) && (token != "+" && token != "-" && token != "*" && token != "/" && token != "("))
+        if (token == "+" && token == "-" && token == "*" && token == "/" && token == "(")
         {
             throw new FormulaFormatException($"The last token {token} is not a valid last token.");
         }
@@ -267,44 +306,20 @@ public class Formula
     private void CheckTokensFollowingOperators(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
-        for (int i = 1; i < tokens.Count; i++)
+        for (int i = 0; i < tokens.Count - 1; i++)
         {
             string token = tokens[i];
-            string previousToken = tokens[i - 1];
-            if ((token == ")" || IsNumber(token) || IsVar(token)) &&
-                !(previousToken == ")" || previousToken == "+" || previousToken == "-" || previousToken == "*" || previousToken == "/"))
+            string nextToken = tokens[i + 1];
+
+            // if the current token is not an operator or an opening paranthases it must be a number, variable, or closing paranthases because of our previous check on all valid characters.
+            if (token != "+" && token != "-" && token != "/" && token != "*" && token != "(")
             {
-                throw new FormulaFormatException($"The token {token} cannot be preceded by {previousToken}.");
-            }
-            else if ((token == "(" || token == "+" || token == "-" || token == "*" || token == "/") &&
-                     !(IsNumber(previousToken) || IsVar(previousToken) || previousToken == "("))
-            {
-                throw new FormulaFormatException($"The token {token} cannot be preceded by {previousToken}.");
+                if (nextToken != "+" && nextToken != "-" && nextToken != "/" && nextToken != "*" && nextToken != ")")
+                {
+                    throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
+                }
             }
         }
-    }
-
-    /// <summary>
-    ///   <para>
-    ///     Returns a set of all the variables in the formula.
-    ///   </para>
-    ///   <remarks>
-    ///     Important: no variable may appear more than once in the returned set, even
-    ///     if it is used more than once in the Formula.
-    ///   </remarks>
-    ///   <para>
-    ///     For example, if N is a method that converts all the letters in a string to upper case:
-    ///   </para>
-    ///   <list type="bullet">
-    ///     <item>new("x1+y1*z1").GetVariables() should enumerate "X1", "Y1", and "Z1".</item>
-    ///     <item>new("x1+X1"   ).GetVariables() should enumerate "X1".</item>
-    ///   </list>
-    /// </summary>
-    /// <returns> the set of variables (string names) representing the variables referenced by the formula. </returns>
-    public ISet<string> GetVariables()
-    {
-        // FIXME: implement your code here
-        return new HashSet<string>();
     }
 
     /// <summary>
@@ -339,8 +354,7 @@ public class Formula
     /// </returns>
     public override string ToString()
     {
-        // FIXME: add your code here.
-        return string.Empty;
+        return cannonicalForm;
     }
 
     /// <summary>
