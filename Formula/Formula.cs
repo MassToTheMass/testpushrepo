@@ -95,6 +95,12 @@ public class Formula
 
         // Check for valid tokens.
         CheckForValidTokens(tokens);
+
+        // Check the first token to ensure that it is valid.
+        CheckFirstTokenValid(tokens[0]);
+
+        // Check the last token to ensure that it is valid.
+        CheckLastTokenValid(tokens[^1]);
     }
 
     /// <summary>
@@ -163,7 +169,7 @@ public class Formula
     {
         foreach (string token in tokens)
         {
-            if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
+            if (IsValidToken(token))
             {
                 continue;
             }
@@ -173,6 +179,85 @@ public class Formula
             }
         }
     }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks to see if the given token is a valid token.
+    ///  </para>
+    /// </summary>
+    private static bool IsValidToken(string token)
+    {
+        if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the first token to see if it specifically is a valid token.
+    ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
+    ///  </para>
+    /// </summary>
+    private void CheckFirstTokenValid(string token)
+    {
+        if (IsValidToken((string)token) && (token != "+" && token != "-" && token != "*" && token != "/" && token != ")"))
+        {
+            throw new FormulaFormatException($"The first token {token} is not a valid first token.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the given token to see if it specifically is a valid token.
+    ///   ie. it must be a valid token and must not be an operator or an opening paranthases.
+    ///  </para>
+    /// </summary>
+    private void CheckLastTokenValid(string token)
+    {
+        if (IsValidToken((string)token) && (token != "+" && token != "-" && token != "*" && token != "/" && token != "("))
+        {
+            throw new FormulaFormatException($"The last token {token} is not a valid last token.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This functions makes sure that for any parenthases or operator token, the following token is one of the following.
+    ///   <list type="bullet">
+    ///     <item>number</item>
+    ///     <item>variable</item>
+    ///     <item>opening paranthases</item>
+    ///  </para>
+    /// </summary>
+    private void CheckFollowingTokens(List<string> tokens)
+    {
+        // Need to use for int i list because we need access to the current token and the next token.
+        for (int i = 0; i < tokens.Count - 1; i++)
+        {
+            string token = tokens[i];
+            string nextToken = tokens[i + 1];
+            if ((token == "(" || token == "+" || token == "-" || token == "*" || token == "/") &&
+                !(IsNumber(nextToken) || IsVar(nextToken) || nextToken == "("))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
+            }
+            else if ((token == ")" || IsNumber(token) || IsVar(token)) &&
+                     !(nextToken == ")" || nextToken == "+" || nextToken == "-" || nextToken == "*" || nextToken == "/"))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function makes sure that any token that follows a number, a variable, or a closing paranthases is one of the following.
+    ///   <list type="bullet">
+    ///   <item>operator</item>
+    ///   <item>closing parenthases</item>
+    ///  </para>
+    /// </summary>
 
     /// <summary>
     ///   <para>
