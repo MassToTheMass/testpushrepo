@@ -101,6 +101,12 @@ public class Formula
 
         // Check the last token to ensure that it is valid.
         CheckLastTokenValid(tokens[^1]);
+
+        // Check for tokens that follow operators and opening parenthases.
+        CheckTokensFollowingNumbers(tokens);
+
+        // Check for tokens that follow numbers, variables, and closing parenthases
+        CheckTokensFollowingOperators(tokens);
     }
 
     /// <summary>
@@ -230,7 +236,7 @@ public class Formula
     ///     <item>opening paranthases</item>
     ///  </para>
     /// </summary>
-    private void CheckFollowingTokens(List<string> tokens)
+    private void CheckTokensFollowingNumbers(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
         for (int i = 0; i < tokens.Count - 1; i++)
@@ -258,6 +264,25 @@ public class Formula
     ///   <item>closing parenthases</item>
     ///  </para>
     /// </summary>
+    private void CheckTokensFollowingOperators(List<string> tokens)
+    {
+        // Need to use for int i list because we need access to the current token and the next token.
+        for (int i = 1; i < tokens.Count; i++)
+        {
+            string token = tokens[i];
+            string previousToken = tokens[i - 1];
+            if ((token == ")" || IsNumber(token) || IsVar(token)) &&
+                !(previousToken == ")" || previousToken == "+" || previousToken == "-" || previousToken == "*" || previousToken == "/"))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be preceded by {previousToken}.");
+            }
+            else if ((token == "(" || token == "+" || token == "-" || token == "*" || token == "/") &&
+                     !(IsNumber(previousToken) || IsVar(previousToken) || previousToken == "("))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be preceded by {previousToken}.");
+            }
+        }
+    }
 
     /// <summary>
     ///   <para>
