@@ -16,6 +16,7 @@
 
 namespace CS3500.Formula;
 
+using System.Diagnostics.Metrics;
 using System.Text.RegularExpressions;
 
 /// <summary>
@@ -52,6 +53,7 @@ public class Formula
     ///   represents valid variable name strings.
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
+    private const string NumberRegExPattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
 
     /// <summary>
     ///   Initializes a new instance of the <see cref="Formula"/> class.
@@ -82,7 +84,94 @@ public class Formula
     /// <param name="formula"> The string representation of the formula to be created.</param>
     public Formula(string formula)
     {
-        // FIXME: implement your code here
+        // Get the tokens from the formula using the GetTokens method provided below.
+        List<string> tokens = GetTokens(formula);
+
+        // Check for empty formula.
+        CheckForEmptyTokens(tokens);
+
+        // Check for balanced paranthases.
+        CheckForBalancedParanthases(tokens);
+
+        // Check for valid tokens.
+        CheckForValidTokens(tokens);
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Check the tokens to make sure there is at least one token.
+    ///  </para>
+    /// </summary>
+    private void CheckForEmptyTokens(List<string> tokens)
+    {
+        if (tokens.Count == 0)
+        {
+            throw new FormulaFormatException("The formula cannot be empty.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This method checks to make sure the parentheses are balanced.
+    ///  </para>
+    ///  <remarks>
+    ///   The method has the ability to tell whether a closing paranthases appeared before an opening paranthases somewhere in the middle.
+    ///   As well as telling whether the paranthases are simply balanced.
+    ///  </remarks>
+    /// </summary>
+    private void CheckForBalancedParanthases(List<string> tokens)
+    {
+        int paranthasesCounter = 0;
+        foreach (string token in tokens)
+        {
+            if (token == "(")
+            {
+                paranthasesCounter++;
+            }
+            else if (token == ")")
+            {
+                paranthasesCounter--;
+            }
+
+            if (paranthasesCounter < 0)
+            {
+                throw new FormulaFormatException("Found closing paranthases before opening paranthases");
+            }
+        }
+
+        if (paranthasesCounter != 0)
+        {
+            throw new FormulaFormatException("The paranthases are not balanced");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the tokens to make sure they are all valid tokens.
+    ///  </para>
+    ///  <remarks>
+    ///   Only valid tokens are:
+    ///   <list type="bullet">"
+    ///   <item>left paren</item>
+    ///   <item>right paren</item>
+    ///   <item>one of the four operator symbols</item>
+    ///   <item>numbers (scientific notation is allowed)</item>
+    ///   <item>variables</item>
+    ///  </remarks>
+    /// </summary>
+    private void CheckForValidTokens(List<string> tokens)
+    {
+        foreach (string token in tokens)
+        {
+            if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
+            {
+                continue;
+            }
+            else
+            {
+                throw new FormulaFormatException($"The token {token} is not a valid token.");
+            }
+        }
     }
 
     /// <summary>
@@ -155,6 +244,18 @@ public class Formula
         // notice the use of ^ and $ to denote that the entire string being matched is just the variable
         string standaloneVarPattern = $"^{VariableRegExPattern}$";
         return Regex.IsMatch(token, standaloneVarPattern);
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Reports whether "token" is a number, this regex pattern allows for scientific notation.
+    ///  </para>
+    /// </summary>
+    private static bool IsNumber(string token)
+    {
+        // notice the use of ^ and $ to denote that the entire string being matched is just the number
+        string standaloneNumberPattern = $"^{NumberRegExPattern}$";
+        return Regex.IsMatch(token, standaloneNumberPattern, RegexOptions.IgnorePatternWhitespace);
     }
 
     /// <summary>
