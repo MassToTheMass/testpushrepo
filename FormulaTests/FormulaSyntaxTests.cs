@@ -22,6 +22,11 @@ using CS3500.Formula; // Change this using statement to use different formula im
 [TestClass]
 public class FormulaSyntaxTests
 {
+    /// <summary>
+    ///  <para>
+    ///   This tests makes sure that a formula with no tokens is not accepted by the constructor.
+    ///  </para>
+    /// </summary>
     [TestMethod]
     public void FormulaConstructor_TestNoTokens_Invalid()
     {
