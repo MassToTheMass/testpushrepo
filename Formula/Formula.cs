@@ -9,8 +9,8 @@
 //     with the other required information.
 //   </para>
 //   <para>
-//     You should remove/add/adjust comments in your file as appropriate
-//     to represent your work and any changes you make.
+//     Produced for UofU CS3500, Fall 2025
+//     Modified by: Mason Christopherson
 //   </para>
 // </summary>
 
@@ -54,8 +54,20 @@ public class Formula
     ///   represents valid variable name strings.
     /// </summary>
     private const string VariableRegExPattern = @"[a-zA-Z]+\d+";
+
+    /// <summary>
+    ///  <para>
+    ///   This pattern represents valid number strings.  It allows for scientific notation.
+    ///  </para>
+    /// </summary>
     private const string NumberRegExPattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
 
+    /// <summary>
+    ///  <para>
+    ///   This is a variable that stores the cannonical form of the formula.
+    ///   This allows us to use our "getter" method to access the cannonical form in O(1) time.
+    ///  </para>
+    /// </summary>
     private string cannonicalForm = string.Empty;
 
     /// <summary>
@@ -154,14 +166,7 @@ public class Formula
     /// </summary>
     private static bool IsValidToken(string token)
     {
-        if (token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token))
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+        return token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token);
     }
 
     /// <summary>
@@ -230,11 +235,7 @@ public class Formula
     {
         foreach (string token in tokens)
         {
-            if (IsValidToken(token))
-            {
-                continue;
-            }
-            else
+            if (!IsValidToken(token))
             {
                 throw new FormulaFormatException($"The token {token} is not a valid token.");
             }
