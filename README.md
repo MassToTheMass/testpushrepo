@@ -1,8 +1,16 @@
-# Spreadsheet
+# # Formula Tests
 
-## Author
+Author: Mason Christopherson\
+Date: 9/14/2025
 
-- Mason Christopherson
+---
+## Project Description
 
+This is the solution README for the entire project. This will contain the entire functionality of the Spreadsheet
 
-spreadsheet-MassToTheMass created by GitHub Classroom
+---
+## Log
+
+9/14/2025 - Created Solution README with some information
+
+Log To Be Updated
