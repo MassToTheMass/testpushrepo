@@ -1,6 +1,12 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-// See the LICENSE file in the project root for more information.
+﻿/// <summary>
+///  <para>
+///   This project was created to continue the process of building a Spreadsheet application for CS 3500 at the University of Utah.
+///  </para>
+///  <remarks>
+///   This was made by Mason Christopherson.
+///   Stress test was provided on canvas with no claimed ownership.
+///  </remarks>
+/// </summary>
 
 namespace DependencyGraphTests;
 
@@ -39,7 +45,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void HasDependees_CheckForNewDependees_Valid()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         Assert.IsTrue(dg.HasDependees("B2"));
         Assert.IsFalse(dg.HasDependees("A1"));
@@ -53,7 +59,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void Size_CheckSizeOfNewGraph_Zero()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         Assert.IsTrue(dg.Size == 0);
     }
 
@@ -65,13 +71,12 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void Size_CheckSizeAfterAddingThreeDependencies_Three()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
         Assert.IsTrue(dg.Size == 3);
     }
-
 
     /// <summary>
     ///  <para>
@@ -81,31 +86,31 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void GetDependents_CheckDependentsOfNode_Valid()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
         // TODO: depending on datastructure implementation change the following
-        HashSet<string> dependentsOfA1 = new() { "B2", "C3" }; // Creates a new HashSet with the expected dependents of A1
+        HashSet<string> dependentsOfA1 = new () { "B2", "C3" }; // Creates a new HashSet with the expected dependents of A1
         CollectionAssert.AreEquivalent(dependentsOfA1.ToList(), dg.GetDependents("A1").ToList());
     }
 
     /// <summary>
     ///  <para>
-    ///   This test will test the GetDependees function by adding three dependencies and making sure that the correct dependees are returned. 
+    ///   This test will test the GetDependees function by adding three dependencies and making sure that the correct dependees are returned.
     ///  </para>
     /// </summary>
     [TestMethod]
     public void GetDependees_CheckDependeesOfNode_Valid()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
         // TODO: depending on datastructure implementation change the following
-        HashSet<string> dependeesOfC3 = new() { "A1", "B2" }; // Creates a new HashSet with the expected dependees of C3
+        HashSet<string> dependeesOfC3 = new () { "A1", "B2" }; // Creates a new HashSet with the expected dependees of C3
         CollectionAssert.AreEquivalent(dependeesOfC3.ToList(), dg.GetDependees("C3").ToList());
     }
 
@@ -120,7 +125,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void RemoveDependency_CheckSizeAndListsAfterRemoval_Valid()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         dg.RemoveDependency("A1", "B2");
         Assert.IsTrue(dg.Size == 0); // Check that the size is 0 after removing the dependency
@@ -163,5 +168,86 @@ public sealed class DependencyGraphTests
         HashSet<string> newDependees = new () { "D4", "E5" }; // Creates a new HashSet with the new dependees of C3
         dg.ReplaceDependees("C3", newDependees);
         CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependees("C3").ToList());
+    }
+
+    /// <summary>
+    /// FIXME: Explain carefully what this code tests.
+    /// Also, update in-line comments as appropriate.
+    /// </summary>
+    [TestMethod]
+    [Timeout(2000)] // 2 second run time limit <-- remove this comment
+    public void StressTest()
+    {
+        DependencyGraph dg = new ();
+
+        // A bunch of strings to use
+        const int SIZE = 200;
+        string[] letters = new string[SIZE];
+        for (int i = 0; i < SIZE; i++)
+        {
+            letters[i] = string.Empty + ((char)('a' + i));
+        }
+
+        // The correct answers
+        HashSet<string>[] dependents = new HashSet<string>[SIZE];
+        HashSet<string>[] dependees = new HashSet<string>[SIZE];
+        for (int i = 0; i < SIZE; i++)
+        {
+            dependents[i] = [];
+            dependees[i] = [];
+        }
+
+        // Add a bunch of dependencies
+        for (int i = 0; i < SIZE; i++)
+        {
+            for (int j = i + 1; j < SIZE; j++)
+            {
+                dg.AddDependency(letters[i], letters[j]);
+                dependents[i].Add(letters[j]);
+                dependees[j].Add(letters[i]);
+            }
+        }
+
+        // Remove a bunch of dependencies
+        for (int i = 0; i < SIZE; i++)
+        {
+            for (int j = i + 4; j < SIZE; j += 4)
+            {
+                dg.RemoveDependency(letters[i], letters[j]);
+                dependents[i].Remove(letters[j]);
+                dependees[j].Remove(letters[i]);
+            }
+        }
+
+        // Add some back
+        for (int i = 0; i < SIZE; i++)
+        {
+            for (int j = i + 1; j < SIZE; j += 2)
+            {
+                dg.AddDependency(letters[i], letters[j]);
+                dependents[i].Add(letters[j]);
+                dependees[j].Add(letters[i]);
+            }
+        }
+
+        // Remove some more
+        for (int i = 0; i < SIZE; i += 2)
+        {
+            for (int j = i + 3; j < SIZE; j += 3)
+            {
+                dg.RemoveDependency(letters[i], letters[j]);
+                dependents[i].Remove(letters[j]);
+                dependees[j].Remove(letters[i]);
+            }
+        }
+
+        // Make sure everything is right
+        for (int i = 0; i < SIZE; i++)
+        {
+            Assert.IsTrue(dependents[i].SetEquals(new
+            HashSet<string>(dg.GetDependents(letters[i]))));
+            Assert.IsTrue(dependees[i].SetEquals(new
+            HashSet<string>(dg.GetDependees(letters[i]))));
+        }
     }
 }
