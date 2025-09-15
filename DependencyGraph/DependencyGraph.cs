@@ -1,4 +1,14 @@
-﻿// Skeleton implementation written by Joe Zachary for CS 3500, September 2013.
+﻿/// <summary>
+///  <para>
+///   This project was created to continue the process of building a Spreadsheet application for CS 3500 at the University of Utah.
+///  </para>
+///  <remarks>
+///   This was made by Mason Christopherson.
+///   Started code was provided by Joe Zachary, Daniel Kopta, and H. James de St. Germain.
+///  </remarks>
+/// </summary>
+
+// Skeleton implementation written by Joe Zachary for CS 3500, September 2013.
 // Version 1.1 (Fixed error in comment for RemoveDependency.)
 // Version 1.2 - Daniel Kopta
 // Version 1.3 - H. James de St. Germain Fall 2024
@@ -7,6 +17,7 @@
 using System.Xml.Linq;
 
 namespace CS3500.DependencyGraph;
+
 /// <summary>
 /// <para>
 /// (s1,t1) is an ordered pair of strings, meaning t1 depends on s1.
@@ -52,12 +63,20 @@ namespace CS3500.DependencyGraph;
 public class DependencyGraph
 {
     /// <summary>
+    ///  <para>
+    ///   create a dictionary to hold the dependents where the key is the node and the value is a hashset of dependents
+    ///  </para>
+    /// </summary>
+    private Dictionary<string, HashSet<string>> dependents = new ();
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="DependencyGraph"/> class.
     /// The initial DependencyGraph is empty.
     /// </summary>
     public DependencyGraph()
     {
     }
+
     /// <summary>
     /// The number of ordered pairs in the DependencyGraph.
     /// </summary>
@@ -65,21 +84,23 @@ public class DependencyGraph
     {
         get { return 0; }
     }
-/// <summary>
-/// Reports whether the given node has dependents (i.e., other nodes depend on it).
-/// </summary>
-/// <param name="nodeName"> The name of the node.</param>
-/// <returns> true if the node has dependents. </returns>
-public bool HasDependents(string nodeName)
-    {
-        return false;
-    }
-/// <summary>
-/// Reports whether the given node has dependees (i.e., depends on one or more other nodes).
-/// </summary>
-/// <returns> true if the node has dependees.</returns>
-/// <param name="nodeName">The name of the node.</param>
-public bool HasDependees(string nodeName)
+
+    /// <summary>
+    /// Reports whether the given node has dependents (i.e., other nodes depend on it).
+    /// </summary>
+    /// <param name="nodeName"> The name of the node.</param>
+    /// <returns> true if the node has dependents. </returns>
+    public bool HasDependents(string nodeName)
+        {
+            return dependents.ContainsKey(nodeName) && dependents[nodeName].Count > 0;
+        }
+
+    /// <summary>
+    /// Reports whether the given node has dependees (i.e., depends on one or more other nodes).
+    /// </summary>
+    /// <returns> true if the node has dependees.</returns>
+    /// <param name="nodeName">The name of the node.</param>
+    public bool HasDependees(string nodeName)
     {
         return false;
     }
@@ -94,6 +115,7 @@ public bool HasDependees(string nodeName)
     {
         return new List<string>(); // Choose your own data structure
     }
+
     /// <summary>
     /// <para>
     /// Returns the dependees of the node with the given name.
@@ -105,19 +127,29 @@ public bool HasDependees(string nodeName)
     {
         return new List<string>(); // Choose your own data structure
     }
-/// <summary>
-/// <para>
-/// Adds the ordered pair (dependee, dependent), if it doesn't already exist (otherwise nothing happens).
-/// </para>
-/// <para>
-/// This can be thought of as: dependee must be evaluated before dependent.
-/// </para>
-/// </summary>
-/// <param name="dependee"> The name of the node that must be evaluated first.</param>
-/// <param name="dependent"> The name of the node that cannot be evaluated until after the other node has been. </param>
-public void AddDependency(string dependee, string dependent)
+
+    /// <summary>
+    /// <para>
+    /// Adds the ordered pair (dependee, dependent), if it doesn't already exist (otherwise nothing happens).
+    /// </para>
+    /// <para>
+    /// This can be thought of as: dependee must be evaluated before dependent.
+    /// </para>
+    /// </summary>
+    /// <param name="dependee"> The name of the node that must be evaluated first.</param>
+    /// <param name="dependent"> The name of the node that cannot be evaluated until after the other node has been. </param>
+    public void AddDependency(string dependee, string dependent)
     {
+        if (!dependents.ContainsKey(dependee))
+        {
+            dependents.Add(dependee, new HashSet<string>() { dependent });
+        }
+        else
+        {
+            dependents[dependee].Add(dependent);
+        }
     }
+
 /// <summary>
 /// <para>
 /// Removes the ordered pair (dependee, dependent), if it exists (otherwise nothing happens).
