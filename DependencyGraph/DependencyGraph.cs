@@ -78,11 +78,20 @@ public class DependencyGraph
     }
 
     /// <summary>
-    /// The number of ordered pairs in the DependencyGraph.
+    /// Gets the number of ordered pairs in the DependencyGraph.
     /// </summary>
     public int Size
     {
-        get { return 0; }
+        get
+        {
+            int size = 0;
+            foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+            {
+                size += entry.Value.Count;
+            }
+
+            return size;
+        }
     }
 
     /// <summary>
@@ -102,8 +111,17 @@ public class DependencyGraph
     /// <param name="nodeName">The name of the node.</param>
     public bool HasDependees(string nodeName)
     {
+        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+        {
+            if (entry.Value.Contains(nodeName))
+            {
+                return true;
+            }
+        }
+
         return false;
     }
+
     /// <summary>
     /// <para>
     /// Returns the dependents of the node with the given name.
@@ -113,7 +131,14 @@ public class DependencyGraph
     /// <returns> The dependents of nodeName. </returns>
     public IEnumerable<string> GetDependents(string nodeName)
     {
-        return new List<string>(); // Choose your own data structure
+        if (dependents.ContainsKey(nodeName))
+        {
+            return dependents[nodeName];
+        }
+        else
+        {
+            return new HashSet<string>();
+        }
     }
 
     /// <summary>
@@ -125,7 +150,16 @@ public class DependencyGraph
     /// <returns> The dependees of nodeName. </returns>
     public IEnumerable<string> GetDependees(string nodeName)
     {
-        return new List<string>(); // Choose your own data structure
+        HashSet<string> dependees = new ();
+        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+        {
+            if (entry.Value.Contains(nodeName))
+            {
+                dependees.Add(entry.Key);
+            }
+        }
+
+        return dependees;
     }
 
     /// <summary>
@@ -160,6 +194,7 @@ public class DependencyGraph
 public void RemoveDependency(string dependee, string dependent)
     {
     }
+
 /// <summary>
 /// Removes all existing ordered pairs of the form (nodeName, *). Then, for each
 /// t in newDependents, adds the ordered pair (nodeName, t).
@@ -169,6 +204,7 @@ public void RemoveDependency(string dependee, string dependent)
 public void ReplaceDependents(string nodeName, IEnumerable<string>newDependents)
     {
     }
+
 /// <summary>
 /// <para>
 /// Removes all existing ordered pairs of the form (*, nodeName). Then, for each
