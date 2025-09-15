@@ -25,7 +25,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void HasDependents_CheckForDependents_Valid()
     {
-        DependencyGraph dg = new();
+        DependencyGraph dg = new ();
         dg.AddDependency("A1", "B2");
         Assert.IsTrue(dg.HasDependents("A1"));
         Assert.IsFalse(dg.HasDependents("B2"));
