@@ -14,9 +14,9 @@
 // Version 1.3 - H. James de St. Germain Fall 2024
 // (Clarified meaning of dependent and dependee.)
 // (Clarified names in solution/project structure.)
-using System.Xml.Linq;
-
 namespace CS3500.DependencyGraph;
+
+using System.Xml.Linq;
 
 /// <summary>
 /// <para>
@@ -184,37 +184,61 @@ public class DependencyGraph
         }
     }
 
-/// <summary>
-/// <para>
-/// Removes the ordered pair (dependee, dependent), if it exists (otherwise nothing happens).
-/// </para>
-/// </summary>
-/// <param name="dependee"> The name of the node that must be evaluated first.</param>
-/// <param name="dependent"> The name of the node that cannot be evaluated until the other node has been. </param>
-public void RemoveDependency(string dependee, string dependent)
+    /// <summary>
+    /// <para>
+    /// Removes the ordered pair (dependee, dependent), if it exists (otherwise nothing happens).
+    /// </para>
+    /// </summary>
+    /// <param name="dependee"> The name of the node that must be evaluated first.</param>
+    /// <param name="dependent"> The name of the node that cannot be evaluated until the other node has been. </param>
+    public void RemoveDependency(string dependee, string dependent)
+        {
+            if (dependents.ContainsKey(dependee))
+            {
+                dependents[dependee].Remove(dependent);
+            }
+        }
+
+    /// <summary>
+    /// Removes all existing ordered pairs of the form (nodeName, *). Then, for each
+    /// t in newDependents, adds the ordered pair (nodeName, t).
+    /// </summary>
+    /// <param name="nodeName"> The name of the node who's dependents are being replaced. </param>
+    /// <param name="newDependents"> The new dependents for nodeName. </param>
+    public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
+        if (HasDependents(nodeName))
+        {
+            dependents[nodeName].Clear();
+            foreach (string dependent in newDependents)
+            {
+                dependents[nodeName].Add(dependent);
+            }
+        }
+        else
+        {
+            dependents[nodeName] = new HashSet<string>(newDependents);
+        }
     }
 
-/// <summary>
-/// Removes all existing ordered pairs of the form (nodeName, *). Then, for each
-/// t in newDependents, adds the ordered pair (nodeName, t).
-/// </summary>
-/// <param name="nodeName"> The name of the node who's dependents are being replaced. </param>
-/// <param name="newDependents"> The new dependents for nodeName. </param>
-public void ReplaceDependents(string nodeName, IEnumerable<string>newDependents)
+    /// <summary>
+    /// <para>
+    /// Removes all existing ordered pairs of the form (*, nodeName). Then, for each
+    /// t in newDependees, adds the ordered pair (t, nodeName).
+    /// </para>
+    /// </summary>
+    /// <param name="nodeName"> The name of the node who's dependees are being replaced. </param>
+    /// <param name="newDependees"> The new dependees for nodeName. Could be empty.</param>
+    public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
-    }
+        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+        {
+            RemoveDependency(entry.Key, nodeName);
+        }
 
-/// <summary>
-/// <para>
-/// Removes all existing ordered pairs of the form (*, nodeName). Then, for each
-/// t in newDependees, adds the ordered pair (t, nodeName).
-/// </para>
-/// </summary>
-/// <param name="nodeName"> The name of the node who's dependees are being replaced. </param>
-/// <param name="newDependees"> The new dependees for nodeName. Could be empty.</param>
-public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees
-)
-    {
+        foreach (string dependee in newDependees)
+        {
+            AddDependency(dependee, nodeName);
+        }
     }
 }
