@@ -207,6 +207,7 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName. </param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
+        // if statement to check if the node has dependents that way we can avoid clearing a non existent hashset
         if (HasDependents(nodeName))
         {
             dependents[nodeName].Clear();

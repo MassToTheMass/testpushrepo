@@ -171,6 +171,23 @@ public sealed class DependencyGraphTests
     }
 
     /// <summary>
+    ///  <para>
+    ///   This test will test replacing a dependent that does not have dependees yet.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void ReplaceDependees_CheckDependeesAfterReplacement_NoPreviousDependees()
+    {
+        DependencyGraph dg = new ();
+        dg.AddDependency("A1", "B2");
+        dg.AddDependency("A1", "C3");
+        dg.AddDependency("B2", "C3");
+        HashSet<string> newDependees = new () { "D4", "E5" }; // Creates a new HashSet with the new dependees of D4
+        dg.ReplaceDependees("D4", newDependees);
+        CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependees("D4").ToList());
+    }
+
+    /// <summary>
     /// FIXME: Explain carefully what this code tests.
     /// Also, update in-line comments as appropriate.
     /// </summary>
