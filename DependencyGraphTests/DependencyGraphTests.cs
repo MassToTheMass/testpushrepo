@@ -183,16 +183,20 @@ public sealed class DependencyGraphTests
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
         HashSet<string> newDependees = new () { "D4", "E5" }; // Creates a new HashSet with the new dependees of D4
-        dg.ReplaceDependees("D4", newDependees);
-        CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependees("D4").ToList());
+        dg.ReplaceDependents("D4", newDependees);
+        CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependents("D4").ToList());
     }
 
     /// <summary>
-    /// FIXME: Explain carefully what this code tests.
-    /// Also, update in-line comments as appropriate.
+    ///  <para>
+    ///   This test will first create a bunch of strings to use as nodes in the dependency graph. 
+    ///   Then it will add and remove many dependencies a couple times over.
+    ///   This process will timeout after 2 seconds.
+    ///   The process allows us to make sure that the dependency graph can handle a large amount of data and operations in a short amount of time.
+    ///  </para>
     /// </summary>
     [TestMethod]
-    [Timeout(2000)] // 2 second run time limit <-- remove this comment
+    [Timeout(2000)]
     public void StressTest()
     {
         DependencyGraph dg = new ();
