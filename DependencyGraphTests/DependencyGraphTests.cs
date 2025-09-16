@@ -91,7 +91,6 @@ public sealed class DependencyGraphTests
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
-        // TODO: depending on datastructure implementation change the following
         HashSet<string> dependentsOfA1 = new () { "B2", "C3" }; // Creates a new HashSet with the expected dependents of A1
         CollectionAssert.AreEquivalent(dependentsOfA1.ToList(), dg.GetDependents("A1").ToList());
     }
@@ -109,7 +108,6 @@ public sealed class DependencyGraphTests
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
-        // TODO: depending on datastructure implementation change the following
         HashSet<string> dependeesOfC3 = new () { "A1", "B2" }; // Creates a new HashSet with the expected dependees of C3
         CollectionAssert.AreEquivalent(dependeesOfC3.ToList(), dg.GetDependees("C3").ToList());
     }
