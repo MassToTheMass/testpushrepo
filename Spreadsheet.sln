@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraph", "Dependen
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraphTests", "DependencyGraphTests\DependencyGraphTests.csproj", "{C1E03F91-2495-4C27-BCE4-04B49B682DAE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraphGradedTests", "DependencyGraphGradedTests\DependencyGraphGradedTests.csproj", "{46A36668-08D4-4124-AA02-360F8F6945F1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -40,6 +42,10 @@ Global
 		{C1E03F91-2495-4C27-BCE4-04B49B682DAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C1E03F91-2495-4C27-BCE4-04B49B682DAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C1E03F91-2495-4C27-BCE4-04B49B682DAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46A36668-08D4-4124-AA02-360F8F6945F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46A36668-08D4-4124-AA02-360F8F6945F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46A36668-08D4-4124-AA02-360F8F6945F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46A36668-08D4-4124-AA02-360F8F6945F1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
