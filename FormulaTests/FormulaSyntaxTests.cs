@@ -6,6 +6,7 @@
 
 namespace CS3500.FormulaTests;
 
+using System.ComponentModel;
 using System.Security.Cryptography;
 using CS3500.Formula; // Change this using statement to use different formula implementations.
 
@@ -30,7 +31,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestNoTokens_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula(string.Empty));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula(string.Empty));
     }
 
     /// <summary>
@@ -78,7 +79,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestDollarSignToken_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 + 2$"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 + 2$"));
     }
 
     // --- Tests for Closing Parenthesis Rule
@@ -96,7 +97,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestClosingParanthesisOnly_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 + 2)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 + 2)"));
     }
 
     // --- Tests for Balanced Parentheses Rule
@@ -128,7 +129,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestUnbalancedParanthesis_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("(5 + 2 * (3 - 1)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("(5 + 2 * (3 - 1)"));
     }
 
     // --- Tests for First Token Rule ---
@@ -194,7 +195,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestFirstTokenOperator_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("+1+1"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("+1+1"));
     }
 
     // --- Tests for  Last Token Rule ---
@@ -225,7 +226,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestLastTokenOperator_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>( ( ) => (_ = new Formula("6+C14-")));
+        Assert.ThrowsExactly<FormulaFormatException>( ( ) => (_ = new Formula("6+C14-")));
     }
 
     // --- Tests for Parentheses/Operator Following Rule ---
@@ -275,7 +276,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOperatorFollowingParanthases_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 (+ 3)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 (+ 3)"));
     }
 
     // --- Tests for Extra Following Rule ---
@@ -321,7 +322,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestClosingParanthesesFollowingOpeningParantheses_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>( ( ) => _ = new Formula("5 + () + 3"));
+        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula("5 + () + 3"));
     }
 
     /// <summary>
@@ -332,7 +333,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestNumberFollowingNumber_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("5 3 + 2"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 3 + 2"));
     }
 
     /// <summary>
@@ -343,7 +344,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOperatorFollowingOperator_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("1 + + 1"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("1 + + 1"));
     }
 
     /// <summary>
@@ -354,7 +355,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOpeningParanthesesFollowingClosingParantheses_Invalid()
     {
-        Assert.ThrowsException<FormulaFormatException>(() => _ = new Formula("(5 + 3)(2 + 1)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("(5 + 3)(2 + 1)"));
     }
 
 
