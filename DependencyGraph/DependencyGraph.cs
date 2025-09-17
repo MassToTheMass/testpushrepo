@@ -133,7 +133,7 @@ public class DependencyGraph
     {
         if (dependents.ContainsKey(nodeName))
         {
-            return dependents[nodeName];
+            return new HashSet<string>(dependents[nodeName]);
         }
         else
         {
