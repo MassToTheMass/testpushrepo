@@ -483,7 +483,7 @@ public class Formula
     /// <returns> true if the two formulas are the same.</returns>
     public static bool operator ==(Formula f1, Formula f2)
     {
-        // FIXME: Write this method
+        return f1.Equals(f2);
     }
 
     /// <summary>
@@ -496,7 +496,7 @@ public class Formula
     /// <returns> true if the two formulas are not equal to each other.</returns>
     public static bool operator !=(Formula f1, Formula f2)
     {
-        // FIXME: Write this method
+        return !(f1 == f2);
     }
 
     /// <summary>
@@ -518,8 +518,19 @@ public class Formula
     /// </returns>
     public override bool Equals(object? obj)
     {
-        // FIXME: write this method
-        return true;
+        if (obj == null)
+        {
+            return false;
+        }
+        else
+        {
+            if (this.ToString() == obj.ToString())
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

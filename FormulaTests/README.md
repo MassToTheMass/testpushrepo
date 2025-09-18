@@ -21,13 +21,16 @@ This project contains the Formula tests for the Formula project and the FormulaE
 
 #### Time Spent
 
-I think the formula evaluation tests will take me 4 hours to make, I would like to try being more thorough with my tests and hopefully still avoiding redundancy.
+I think the formula evaluation tests will take me 4 hours to make, I would like to try being more thorough with my tests and hopefully still avoiding redundancy.\
+The tests actually took me 5 hours however, I believe I was much more thorough. I also made use of datarows which were new to me but appear to have greater organization and reusability while still allowing me to distinguish my tests from each other.
 
 
 #### Resources
 
 I had Aiden Gabbitas help me find the issue with my MsTest software. Originally the software was not allowing me to use Assert.ThrowsExactly however after he suggested I update my MsTest Software it fixed the issue.\
 I originally consulted ChatGPT with the issue however it appeared to provide nothing.
+
+I got the idea to use DataRows from Aiden and Simeon. They simply explained that their testing methods were much better and explained that they allow you to reuse functions and allow you to still see individual tests fail.
 ---
 ## Log
 
