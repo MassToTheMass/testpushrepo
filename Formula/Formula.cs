@@ -554,7 +554,44 @@ public class Formula
     /// <returns> Either a double or a formula error, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        return 0;
+        Stack<string> valueStack = new ();
+        Stack<string> operatorStack = new ();
+
+        double value = 0;
+
+        List<string> tokens = GetTokens(this.ToString());
+        foreach (string token in tokens)
+        {
+            if (IsNumber(token))
+            {
+                if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+                {
+                    value = OperatorDispatchEvaluate(value, valueStack.Peek(), operatorStack.Peek())
+
+                    valueStack.Pop();
+                    operatorStack.Pop();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function takes in two values and a string operator. The function will dispatch the string to the corresponding operator then evaluate and return the result.
+    ///  </para>
+    /// </summary>
+    private double OperatorDispatchEvaluate(double valueOne, double valueTwo, string operatorToken)
+        {
+            double result = operatorToken switch
+            {
+                "+" => valueOne + valueTwo,
+                "-" => valueOne - valueTwo,
+                "*" => valueOne * valueTwo,
+                "/" => valueOne / valueTwo,
+                _ => throw new ArgumentException()
+            };
+            return result;
+        }
     }
 
     /// <summary>
