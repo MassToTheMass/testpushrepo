@@ -164,7 +164,7 @@ public class Formula
     ///   Checks to see if the given token is a valid token.
     ///  </para>
     /// </summary>
-    private static bool IsValidToken(string token)
+    private bool IsValidToken(string token)
     {
         return token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token);
     }
@@ -174,7 +174,7 @@ public class Formula
     ///   Check the tokens to make sure there is at least one token.
     ///  </para>
     /// </summary>
-    private static void CheckForEmptyTokens(List<string> tokens)
+    private void CheckForEmptyTokens(List<string> tokens)
     {
         if (tokens.Count == 0)
         {
@@ -191,7 +191,7 @@ public class Formula
     ///   As well as telling whether the paranthases are simply balanced.
     ///  </remarks>
     /// </summary>
-    private static void CheckForBalancedParanthases(List<string> tokens)
+    private void CheckForBalancedParanthases(List<string> tokens)
     {
         int paranthasesCounter = 0;
         foreach (string token in tokens)
@@ -231,7 +231,7 @@ public class Formula
     ///   <item>variables</item>
     ///  </remarks>
     /// </summary>
-    private static void CheckForValidTokens(List<string> tokens)
+    private void CheckForValidTokens(List<string> tokens)
     {
         foreach (string token in tokens)
         {
@@ -248,7 +248,7 @@ public class Formula
     ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
     ///  </para>
     /// </summary>
-    private static void CheckFirstTokenValid(string token)
+    private void CheckFirstTokenValid(string token)
     {
         if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
         {
@@ -262,7 +262,7 @@ public class Formula
     ///   ie. it must be a valid token and must not be an operator or an opening paranthases.
     ///  </para>
     /// </summary>
-    private static void CheckLastTokenValid(string token)
+    private void CheckLastTokenValid(string token)
     {
         if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
         {
@@ -279,7 +279,7 @@ public class Formula
     ///     <item>opening paranthases</item>
     ///  </para>
     /// </summary>
-    private static void CheckTokensFollowingNumbers(List<string> tokens)
+    private void CheckTokensFollowingNumbers(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
         for (int i = 0; i < tokens.Count - 1; i++)
@@ -307,7 +307,7 @@ public class Formula
     ///   <item>closing parenthases</item>
     ///  </para>
     /// </summary>
-    private static void CheckTokensFollowingOperators(List<string> tokens)
+    private void CheckTokensFollowingOperators(List<string> tokens)
     {
         // Need to use for int i list because we need access to the current token and the next token.
         for (int i = 0; i < tokens.Count - 1; i++)
@@ -465,14 +465,6 @@ public class Formula
         }
     }
 
-    // <copyright file="Formula_PS4.cs" company="UofU-CS3500">
-    // Copyright (c) 2024 UofU-CS3500. All rights reserved.
-    // </copyright>
-    // <authors>
-    // Solution by: Joe Zachary, Daniel Kopta, Jim de St. Germain, Travis Martin
-    // </authors>
-    // Add these methods to your Formula class.
-
     /// <summary>
     /// <para>
     /// Reports whether f1 == f2, using the notion of equality from the <see cref="Equals"/> method.
@@ -562,7 +554,7 @@ public class Formula
     /// <returns> Either a double or a formula error, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        // FIXME: Implement the required algorithm here.
+        return 0;
     }
 
     /// <summary>
@@ -575,10 +567,24 @@ public class Formula
     /// <returns> The hashcode for the object. </returns>
     public override int GetHashCode()
     {
-        // FIXME: Implement the required algorithm here.
+        if (cannonicalForm == null)
+        {
+            return 0;
+        }
+        else
+        {
+            int hash = 17;
+            string[] splitFormula = this.ToString().Split();
+            foreach (string token in splitFormula)
+            {
+                hash += token.GetHashCode();
+                hash *= 17;
+            }
+
+            return hash;
+        }
     }
 
-    // FIXME: add this code to your Formula Project as well!
     /// <summary>
     /// Used as a possible return value of the Formula.Evaluate method.
     /// </summary>
@@ -618,7 +624,6 @@ public class Formula
     /// <returns> The value of the given variable (if one exists). </returns>
     public delegate double Lookup(string variableName);
 }
-
 
 /// <summary>
 ///   Used to report syntax errors in the argument to the Formula constructor.
