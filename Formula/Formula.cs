@@ -582,6 +582,7 @@ public class Formula
                     numberToken = double.Parse(token);
                 }
 
+                // If there are no operators no need to check them just add the current one to the stack
                 if (operatorStack.Count == 0)
                 {
                     valueStack.Push(numberToken);
@@ -608,10 +609,7 @@ public class Formula
                 }
                 else if (operatorStack.Peek() == "+" || operatorStack.Peek() == "-")
                 {
-                    double numberOne = valueStack.Pop();
-                    double numberTwo = valueStack.Pop();
-
-                    valueStack.Push(OperatorDispatchEvaluate(numberTwo, numberOne, operatorStack.Pop()));
+                    EvaluateStacks();
                     operatorStack.Push(token);
                 }
                 else
@@ -649,15 +647,10 @@ public class Formula
 
         if (!(operatorStack.Count == 0))
         {
-            double numberOne = valueStack.Pop();
-            double numberTwo = valueStack.Pop();
+            EvaluateStacks();
+        }
 
-            return OperatorDispatchEvaluate(numberTwo, numberOne, operatorStack.Pop());
-        }
-        else
-        {
-            return valueStack.Pop();
-        }
+        return valueStack.Pop();
 
         /// <summary>
         /// This function contains the repeated functionality of popping the value stack twice and applying the top operator to the two values.
