@@ -16,9 +16,13 @@
 
 namespace CS3500.Formula;
 
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Reflection.Metadata.Ecma335;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 /// <summary>
 ///   <para>
@@ -252,7 +256,7 @@ public class Formula
     {
         if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
         {
-                throw new FormulaFormatException($"The first token {token} is not a valid first token.");
+            throw new FormulaFormatException($"The first token {token} is not a valid first token.");
         }
     }
 
@@ -554,24 +558,118 @@ public class Formula
     /// <returns> Either a double or a formula error, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        Stack<string> valueStack = new ();
+        Stack<double> valueStack = new ();
         Stack<string> operatorStack = new ();
-
-        double value = 0;
-
         List<string> tokens = GetTokens(this.ToString());
         foreach (string token in tokens)
         {
-            if (IsNumber(token))
+            if (IsNumber(token) || IsVar(token)) // if token is a number or a variable
             {
-                if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+                double numberToken;
+                if (IsVar(token)) // deal with variables by converting them to doubles or returning the Error
                 {
-                    value = OperatorDispatchEvaluate(value, valueStack.Peek(), operatorStack.Peek())
+                    try
+                    {
+                        double.TryParse(lookup(token).ToString(), out numberToken);
+                    }
+                    catch (ArgumentException)
+                    {
+                        return new FormulaError($"Undefined Variable {token}");
+                    }
+                }
+                else
+                {
+                    numberToken = double.Parse(token);
+                }
 
-                    valueStack.Pop();
-                    operatorStack.Pop();
+                if (operatorStack.Count == 0)
+                {
+                    valueStack.Push(numberToken);
+                }
+                else if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
+                {
+                    if (double.Parse(token) == 0)
+                    {
+                        return new FormulaError("Division By Zero");
+                    }
+
+                    valueStack.Push(OperatorDispatchEvaluate(valueStack.Pop(), double.Parse(token), operatorStack.Pop()));
+                }
+                else
+                {
+                    valueStack.Push(numberToken);
                 }
             }
+            else if (token == "+" || token == "-") // if token is + or -
+            {
+                if (operatorStack.Count == 0)
+                {
+                    operatorStack.Push(token);
+                }
+                else if (operatorStack.Peek() == "+" || operatorStack.Peek() == "-")
+                {
+                    double numberOne = valueStack.Pop();
+                    double numberTwo = valueStack.Pop();
+
+                    valueStack.Push(OperatorDispatchEvaluate(numberTwo, numberOne, operatorStack.Pop()));
+                    operatorStack.Push(token);
+                }
+                else
+                {
+                    operatorStack.Push(token);
+                }
+            }
+            else if (token == "*" || token == "/" || token == "(") // if token is *, /, ) push it onto the operator stack
+            {
+                operatorStack.Push(token);
+            }
+            else // if its not any of the other tokens it must be a )
+            {
+                if (operatorStack.Peek() == "+" || operatorStack.Peek() == "-")
+                {
+                    EvaluateStacks();
+                }
+
+                operatorStack.Pop(); // this should be a (
+                if (operatorStack.Count == 0)
+                {
+                    continue;
+                }
+                else if (operatorStack.Peek() == "*" || operatorStack.Peek() == "/")
+                {
+                    if (operatorStack.Peek() == "/" && valueStack.Peek() == 0)
+                    {
+                        return new FormulaError("Divide By Zero");
+                    }
+
+                    EvaluateStacks();
+                }
+            }
+        }
+
+        if (!(operatorStack.Count == 0))
+        {
+            double numberOne = valueStack.Pop();
+            double numberTwo = valueStack.Pop();
+
+            return OperatorDispatchEvaluate(numberTwo, numberOne, operatorStack.Pop());
+        }
+        else
+        {
+            return valueStack.Pop();
+        }
+
+        /// <summary>
+        /// This function contains the repeated functionality of popping the value stack twice and applying the top operator to the two values.
+        /// The funciton will return the performed operation using the Dispatch function while also popping the stacks appropriately.
+        /// It will add the final value back onto the value stack.
+        /// </summary>
+        void EvaluateStacks()
+        {
+            double numberOne = valueStack.Pop();
+            double numberTwo = valueStack.Pop();
+
+            valueStack.Push(OperatorDispatchEvaluate(numberTwo, numberOne, operatorStack.Pop()));
         }
     }
 
@@ -581,17 +679,16 @@ public class Formula
     ///  </para>
     /// </summary>
     private double OperatorDispatchEvaluate(double valueOne, double valueTwo, string operatorToken)
+    {
+        double result = operatorToken switch
         {
-            double result = operatorToken switch
-            {
-                "+" => valueOne + valueTwo,
-                "-" => valueOne - valueTwo,
-                "*" => valueOne * valueTwo,
-                "/" => valueOne / valueTwo,
-                _ => throw new ArgumentException()
-            };
-            return result;
-        }
+            "+" => valueOne + valueTwo,
+            "-" => valueOne - valueTwo,
+            "*" => valueOne * valueTwo,
+            "/" => valueOne / valueTwo,
+            _ => throw new ArgumentException() // This line will never be reached but the compiler thinks it is needed so ignore for code coverage purposes
+        };
+        return result;
     }
 
     /// <summary>
@@ -604,23 +701,17 @@ public class Formula
     /// <returns> The hashcode for the object. </returns>
     public override int GetHashCode()
     {
-        if (cannonicalForm == null)
+        int hash = 17;
+        string[] splitFormula = this.ToString().Split();
+        foreach (string token in splitFormula)
         {
-            return 0;
+            hash += token.GetHashCode();
+            hash *= 17;
         }
-        else
-        {
-            int hash = 17;
-            string[] splitFormula = this.ToString().Split();
-            foreach (string token in splitFormula)
-            {
-                hash += token.GetHashCode();
-                hash *= 17;
-            }
 
-            return hash;
-        }
+        return hash;
     }
+}
 
     /// <summary>
     /// Used as a possible return value of the Formula.Evaluate method.
@@ -645,22 +736,21 @@ public class Formula
         public string Reason { get; private set; }
     }
 
-    /// <summary>
-    /// Any method meeting this type signature can be used for
-    /// looking up the value of a variable. In general the expected behavior is that
-    /// the Lookup method will "know" about all variables in a formula
-    /// and return their appropriate value.
-    /// </summary>
-    /// <exception cref="ArgumentException">
-    /// If a variable name is provided that is not recognized by the implementing method,
-    /// then the method should throw an ArgumentException.
-    /// </exception>
-    /// <param name="variableName">
-    /// The name of the variable (e.g., "A1") to lookup.
-    /// </param>
-    /// <returns> The value of the given variable (if one exists). </returns>
-    public delegate double Lookup(string variableName);
-}
+/// <summary>
+/// Any method meeting this type signature can be used for
+/// looking up the value of a variable. In general the expected behavior is that
+/// the Lookup method will "know" about all variables in a formula
+/// and return their appropriate value.
+/// </summary>
+/// <exception cref="ArgumentException">
+/// If a variable name is provided that is not recognized by the implementing method,
+/// then the method should throw an ArgumentException.
+/// </exception>
+/// <param name="variableName">
+/// The name of the variable (e.g., "A1") to lookup.
+/// </param>
+/// <returns> The value of the given variable (if one exists). </returns>
+public delegate double Lookup(string variableName);
 
 /// <summary>
 ///   Used to report syntax errors in the argument to the Formula constructor.

@@ -38,7 +38,7 @@ public class EvaluationTests
     [DataRow("4-2", 2, DisplayName = "Test Basic Subtraction")]
     [DataRow("4*7", 28, DisplayName = "Test Basic Multiplication")]
     [DataRow("9/3", 3, DisplayName = "Test Basic Division")]
-    public void Evaluate_TestBasicOperators_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestBasicOperators_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue);
     }
@@ -58,7 +58,7 @@ public class EvaluationTests
     [DataRow("5+2*3", 11, DisplayName = "Multiplication Operator Precedence")]
     [DataRow("3-6/3", 1, DisplayName = "Division Operator Precedence")]
     [DataRow("5*4/2+6/3*2", 14, DisplayName = "Multiple Division and Multiplication Equation")]
-    public void Evaluate_TestOperatorPrecedence_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestOperatorPrecedence_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue);
     }
@@ -74,7 +74,7 @@ public class EvaluationTests
     [DataRow("2*(3+4)", 14, DisplayName="Paranthases Override Multiplication Precedence")]
     [DataRow("3/(4-1)", 1, DisplayName ="Paranthases Override Division Precedence")]
     [DataRow("(4-3)*(5-3)/(3-1)", 1, DisplayName="Many Paranthases Override Multiplication/Division")]
-    public void Evaluate_TestParanthasesPrecedence_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestParanthasesPrecedence_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue);
     }
@@ -87,9 +87,9 @@ public class EvaluationTests
     /// <param name="formulaInput"> The formula we give to the Formula Constructor that is going to be evaluated.</param>
     /// <param name="expectedValue"> The value we expect from the equation given.</param>
     [TestMethod]
-    [DataRow("5/(7*(2+3))", 7, DisplayName="Nested Paranthases Inner Precedence")]
+    [DataRow("35/(7*(2+3))", 1, DisplayName="Nested Paranthases Inner Precedence")]
     [DataRow("(5+3-(3*(2+8)+6))", -28, DisplayName="Lots of Nested Paranthases")]
-    public void Evaluate_TestNestedParenthases_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestNestedParenthases_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue);
     }
@@ -123,7 +123,7 @@ public class EvaluationTests
     [DataRow("BCD123 + 7", 12, DisplayName="Large Variable simple Addition")]
     [DataRow("C3 + H8", 10, DisplayName="Multiple Variable Arithmatics")]
     [DataRow("A3*(J8+B2)", 50, DisplayName="Variable With Parenthases")]
-    public void Evaluate_TestVariableMath_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestVariableMath_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue, variableValue: 5);
     }
@@ -152,7 +152,7 @@ public class EvaluationTests
     [TestMethod]
     [DataRow("0/4", 0, DisplayName="Numerator 0 division")]
     [DataRow("(3-3)/3", 0, DisplayName="Numberator simplify to 0 division")]
-    public void Evaluate_TestNumeratorZero_Valid(string formulaInput, int expectedValue)
+    public void Evaluate_TestNumeratorZero_Valid(string formulaInput, double expectedValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue);
     }
@@ -168,7 +168,7 @@ public class EvaluationTests
     [TestMethod]
     [DataRow("5", 5, 0, DisplayName="Single Character 5")]
     [DataRow("A1", 5, 5, DisplayName="Single Character Variable")]
-    public void Evaluate_TestSingleCharacter_Valid(string formulaInput, int expectedValue, int variableValue)
+    public void Evaluate_TestSingleCharacter_Valid(string formulaInput, double expectedValue, double variableValue)
     {
         AssertFormulaEquals(formulaInput, expectedValue, variableValue);
     }
@@ -184,7 +184,7 @@ public class EvaluationTests
     public void Evaluate_TestUnknownVariable_FormulaError(string formulaInput)
     {
         Formula currentFormula = new (formulaInput);
-        Assert.IsInstanceOfType<Formula.FormulaError>(currentFormula.Evaluate(variable => throw new ArgumentException()));
+        Assert.IsInstanceOfType<FormulaError>(currentFormula.Evaluate(variable => throw new ArgumentException()));
     }
 
     /// <summary>
@@ -259,6 +259,17 @@ public class EvaluationTests
     }
 
     /// <summary>
+    ///  This test is designed to test the Equals method when the second part is null.
+    /// </summary>
+    [TestMethod]
+    public void Equals_TestNullComparison_NotEqual()
+    {
+        Formula formulaOne = new ("2");
+
+        Assert.IsFalse(formulaOne.Equals(null));
+    }
+
+    /// <summary>
     ///  <para>
     ///   This function takes in a formula string and an expected value integer and computes the formula within the formula class then returns it here to be compared to the expected value.
     ///  </para>
@@ -269,7 +280,7 @@ public class EvaluationTests
     /// <param name="formulaInput"> The formula we give to the Formula Constructor that is going to be evaluated.</param>
     /// <param name="expectedValue"> The value we expect from the equation given.</param>
     /// <param name="variableValue"> This paramater is used when we have a variable in the equation.</param>
-    private void AssertFormulaEquals(string formulaInput, int expectedValue, int variableValue = 0)
+    private void AssertFormulaEquals(string formulaInput, double expectedValue, double variableValue = 0)
     {
         Formula currentFormula = new (formulaInput);
         Assert.AreEqual(expectedValue, currentFormula.Evaluate(variable => variableValue));
@@ -285,9 +296,9 @@ public class EvaluationTests
     /// </summary>
     /// <param name="formulaInput"> The formula we give to the Formula Constructor that is going to be evaluated.</param>
     /// <param name="variableValue"> This paramater is used when we have a variable in the equation.</param>
-    private void AssertFormulaError(string formulaInput, int variableValue = 0)
+    private void AssertFormulaError(string formulaInput, double variableValue = 0)
     {
         Formula currentFormula = new (formulaInput);
-        Assert.IsInstanceOfType<Formula.FormulaError>(currentFormula.Evaluate(variable => variableValue));
+        Assert.IsInstanceOfType<FormulaError>(currentFormula.Evaluate(variable => variableValue));
     }
 }
