@@ -589,12 +589,12 @@ public class Formula
                 }
                 else if (operatorStack.Peek() == "/" || operatorStack.Peek() == "*")
                 {
-                    if (double.Parse(token) == 0)
+                    if (numberToken == 0)
                     {
                         return new FormulaError("Division By Zero");
                     }
 
-                    valueStack.Push(OperatorDispatchEvaluate(valueStack.Pop(), double.Parse(token), operatorStack.Pop()));
+                    valueStack.Push(OperatorDispatchEvaluate(valueStack.Pop(), numberToken, operatorStack.Pop()));
                 }
                 else
                 {
