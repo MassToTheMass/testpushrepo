@@ -124,9 +124,6 @@ public class Formula
         // Check for tokens that follow operators and opening parenthases.
         CheckTokensFollowingNumbers(tokens);
 
-        // Check for tokens that follow numbers, variables, and closing parenthases
-        CheckTokensFollowingOperators(tokens);
-
         // Convert the tokens to a cannonical form and store it in the cannonicalForm field.
         ConvertToCannonicalForm(tokens);
     }
@@ -299,33 +296,6 @@ public class Formula
                      !(nextToken == ")" || nextToken == "+" || nextToken == "-" || nextToken == "*" || nextToken == "/"))
             {
                 throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
-            }
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   This function makes sure that any token that follows a number, a variable, or a closing paranthases is one of the following.
-    ///   <list type="bullet">
-    ///   <item>operator</item>
-    ///   <item>closing parenthases</item>
-    ///  </para>
-    /// </summary>
-    private void CheckTokensFollowingOperators(List<string> tokens)
-    {
-        // Need to use for int i list because we need access to the current token and the next token.
-        for (int i = 0; i < tokens.Count - 1; i++)
-        {
-            string token = tokens[i];
-            string nextToken = tokens[i + 1];
-
-            // if the current token is not an operator or an opening paranthases it must be a number, variable, or closing paranthases because of our previous check on all valid characters.
-            if (token != "+" && token != "-" && token != "/" && token != "*" && token != "(")
-            {
-                if (nextToken != "+" && nextToken != "-" && nextToken != "/" && nextToken != "*" && nextToken != ")")
-                {
-                    throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
-                }
             }
         }
     }
@@ -678,8 +648,7 @@ public class Formula
             "+" => valueOne + valueTwo,
             "-" => valueOne - valueTwo,
             "*" => valueOne * valueTwo,
-            "/" => valueOne / valueTwo,
-            _ => throw new ArgumentException() // This line will never be reached but the compiler thinks it is needed so ignore for code coverage purposes
+            "/" => valueOne / valueTwo
         };
         return result;
     }

@@ -265,12 +265,12 @@ public class Spreadsheet
         Visit(name, name, visited, changed);
         return changed;
     }
-/// <summary>
-/// A helper for the GetCellsToRecalculate method.
-/// FIXME: You should fully comment what is going on below using XML tags as appropriate.
-/// </summary>
-private void Visit(string start, string name, ISet<string> visited,
-LinkedList<string> changed)
+    /// <summary>
+    /// A helper for the GetCellsToRecalculate method.
+    /// FIXME: You should fully comment what is going on below using XML tags as appropriate.
+    /// </summary>
+    private void Visit(string start, string name, ISet<string> visited,
+    LinkedList<string> changed)
     {
         visited.Add(name);
         foreach (string dependent in GetDirectDependents(name))
