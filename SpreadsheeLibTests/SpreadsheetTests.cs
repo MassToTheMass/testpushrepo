@@ -4,10 +4,6 @@
 // <authors> Mason Christopherson </authors>
 // <date> 9/24/2025 </date>
 
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-// See the LICENSE file in the project root for more information.
-
 /// <summary>
 ///  <para>
 ///   This file contains the tests that test the functionality of the Spreadsheet class.
@@ -34,7 +30,6 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfALlEmptyCells_RetrieveTwoCells_Valid()
     {
-
         Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", "5");
         spreadsheet.SetCellContents("B1", "8");
@@ -107,7 +102,7 @@ public sealed class SpreadsheetTests
 
     /// <summary>
     ///  <para>
-    ///   Overwriting clears content from a cell
+    ///   Overwriting clears content from a cell.
     ///  </para>
     /// </summary>
     [TestMethod]
@@ -253,6 +248,7 @@ public sealed class SpreadsheetTests
         {
             expected.Add($"A{i}");
         }
+
         expected.Add("B1");
         expected.Add("B2");
         expected.Add("C1");
@@ -307,5 +303,4 @@ public sealed class SpreadsheetTests
         var contents = spreadsheet.GetCellContents("A1");
         Assert.AreEqual("5", contents, "Spreadsheet did not roll back after CircularException.");
     }
-
 }

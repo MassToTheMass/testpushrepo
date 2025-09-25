@@ -14,6 +14,8 @@ I think making the tests and comprehending the assignment will only take me 2 ho
 
 
 #### Resources
+I had ChatGPT write SetCellContents_LargeDependencyGraph_RecalculatesCorrectly.
+The other functions were written entirely by myself. I did ask chatGPT what possible places I might be missing a test and it suggested some of the circular exception tests which I added myself.
 
 ---
 ## Log

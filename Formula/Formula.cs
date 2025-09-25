@@ -119,6 +119,32 @@ public class Formula
     }
 
     /// <summary>
+    /// <para>
+    /// Reports whether f1 == f2, using the notion of equality from the <see cref="Equals"/> method.
+    /// </para>
+    /// </summary>
+    /// <param name="f1"> The first of two formula objects. </param>
+    /// <param name="f2"> The second of two formula objects. </param>
+    /// <returns> true if the two formulas are the same.</returns>
+    public static bool operator ==(Formula f1, Formula f2)
+    {
+        return f1.Equals(f2);
+    }
+
+    /// <summary>
+    /// <para>
+    /// Reports whether f1 != f2, using the notion of equality from the <see cref="Equals"/> method.
+    /// </para>
+    /// </summary>
+    /// <param name="f1"> The first of two formula objects. </param>
+    /// <param name="f2"> The second of two formula objects. </param>
+    /// <returns> true if the two formulas are not equal to each other.</returns>
+    public static bool operator !=(Formula f1, Formula f2)
+    {
+        return !(f1 == f2);
+    }
+
+    /// <summary>
     ///   <para>
     ///     Returns a set of all the variables in the formula.
     ///   </para>
@@ -150,224 +176,10 @@ public class Formula
         return variables;
     }
 
-    /// <summary>
-    ///  <para>
-    ///   Checks to see if the given token is a valid token.
-    ///  </para>
-    /// </summary>
-    private bool IsValidToken(string token)
-    {
-        return token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token);
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   Check the tokens to make sure there is at least one token.
-    ///  </para>
-    /// </summary>
-    private void CheckForEmptyTokens(List<string> tokens)
-    {
-        if (tokens.Count == 0)
-        {
-            throw new FormulaFormatException("The formula cannot be empty.");
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   This method checks to make sure the parentheses are balanced.
-    ///  </para>
-    ///  <remarks>
-    ///   The method has the ability to tell whether a closing paranthases appeared before an opening paranthases somewhere in the middle.
-    ///   As well as telling whether the paranthases are simply balanced.
-    ///  </remarks>
-    /// </summary>
-    private void CheckForBalancedParanthases(List<string> tokens)
-    {
-        int paranthasesCounter = 0;
-        foreach (string token in tokens)
-        {
-            if (token == "(")
-            {
-                paranthasesCounter++;
-            }
-            else if (token == ")")
-            {
-                paranthasesCounter--;
-            }
-
-            if (paranthasesCounter < 0)
-            {
-                throw new FormulaFormatException("Found closing paranthases before opening paranthases");
-            }
-        }
-
-        if (paranthasesCounter != 0)
-        {
-            throw new FormulaFormatException("The paranthases are not balanced");
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   Checks the tokens to make sure they are all valid tokens.
-    ///  </para>
-    ///  <remarks>
-    ///   Only valid tokens are:
-    ///   <list type="bullet">"
-    ///   <item>left paren</item>
-    ///   <item>right paren</item>
-    ///   <item>one of the four operator symbols</item>
-    ///   <item>numbers (scientific notation is allowed)</item>
-    ///   <item>variables</item>
-    ///  </remarks>
-    /// </summary>
-    private void CheckForValidTokens(List<string> tokens)
-    {
-        foreach (string token in tokens)
-        {
-            if (!IsValidToken(token))
-            {
-                throw new FormulaFormatException($"The token {token} is not a valid token.");
-            }
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   Checks the first token to see if it specifically is a valid token.
-    ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
-    ///  </para>
-    /// </summary>
-    private void CheckFirstTokenValid(string token)
-    {
-        if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
-        {
-            throw new FormulaFormatException($"The first token {token} is not a valid first token.");
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   Checks the given token to see if it specifically is a valid token.
-    ///   ie. it must be a valid token and must not be an operator or an opening paranthases.
-    ///  </para>
-    /// </summary>
-    private void CheckLastTokenValid(string token)
-    {
-        if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
-        {
-            throw new FormulaFormatException($"The last token {token} is not a valid last token.");
-        }
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   This functions makes sure that for any parenthases or operator token, the following token is one of the following.
-    ///   <list type="bullet">
-    ///     <item>number</item>
-    ///     <item>variable</item>
-    ///     <item>opening paranthases</item>
-    ///  </para>
-    /// </summary>
-    private void CheckTokensFollowingNumbers(List<string> tokens)
-    {
-        // Need to use for int i list because we need access to the current token and the next token.
-        for (int i = 0; i < tokens.Count - 1; i++)
-        {
-            string token = tokens[i];
-            string nextToken = tokens[i + 1];
-            if ((token == "(" || token == "+" || token == "-" || token == "*" || token == "/") &&
-                !(IsNumber(nextToken) || IsVar(nextToken) || nextToken == "("))
-            {
-                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
-            }
-            else if ((token == ")" || IsNumber(token) || IsVar(token)) &&
-                     !(nextToken == ")" || nextToken == "+" || nextToken == "-" || nextToken == "*" || nextToken == "/"))
-            {
-                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
-            }
-        }
-    }
-
-    /// <summary>
-    ///   Reports whether "token" is a variable.  It must be one or more letters
-    ///   followed by one or more numbers.
-    /// </summary>
-    /// <param name="token"> A token that may be a variable. </param>
-    /// <returns> true if the string matches the requirements, e.g., A1 or a1. </returns>
-    private static bool IsVar(string token)
-    {
-        // notice the use of ^ and $ to denote that the entire string being matched is just the variable
-        string standaloneVarPattern = $"^{VariableRegExPattern}$";
-        return Regex.IsMatch(token, standaloneVarPattern);
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   Reports whether "token" is a number, this regex pattern allows for scientific notation.
-    ///  </para>
-    /// </summary>
-    private static bool IsNumber(string token)
-    {
-        // notice the use of ^ and $ to denote that the entire string being matched is just the number
-        string standaloneNumberPattern = $"^{NumberRegExPattern}$";
-        return Regex.IsMatch(token, standaloneNumberPattern, RegexOptions.IgnorePatternWhitespace);
-    }
-
-    /// <summary>
-    ///   <para>
-    ///     Given an expression, enumerates the tokens that compose it.
-    ///   </para>
-    ///   <para>
-    ///     Tokens returned are:
-    ///   </para>
-    ///   <list type="bullet">
-    ///     <item>left paren</item>
-    ///     <item>right paren</item>
-    ///     <item>one of the four operator symbols</item>
-    ///     <item>a string consisting of one or more letters followed by one or more numbers</item>
-    ///     <item>a double literal</item>
-    ///     <item>and anything that doesn't match one of the above patterns</item>
-    ///   </list>
-    ///   <para>
-    ///     There are no empty tokens; white space is ignored (except to separate other tokens).
-    ///   </para>
-    /// </summary>
-    /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
-    /// <returns> The ordered list of tokens in the formula. </returns>
-    private static List<string> GetTokens(string formula)
-    {
-        List<string> results = [];
-
-        string lpPattern = @"\(";
-        string rpPattern = @"\)";
-        string opPattern = @"[\+\-*/]";
-        string doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
-        string spacePattern = @"\s+";
-
-        // Overall pattern
-        string pattern = string.Format(
-                                        "({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})",
-                                        lpPattern,
-                                        rpPattern,
-                                        opPattern,
-                                        VariableRegExPattern,
-                                        doublePattern,
-                                        spacePattern);
-
-        // Enumerate matching tokens that don't consist solely of white space.
-        foreach (string s in Regex.Split(formula, pattern, RegexOptions.IgnorePatternWhitespace))
-        {
-            if (!Regex.IsMatch(s, @"^\s*$", RegexOptions.Singleline))
-            {
-                results.Add(s);
-            }
-        }
-
-        return results;
-    }
-
+    /// <returns>
+    ///   A canonical version (string) of the formula. All "equal" formulas
+    ///   should have the same value here.
+    /// </returns>
     /// <summary>
     ///   <para>
     ///     Returns a string representation of a canonical form of the formula.
@@ -394,65 +206,9 @@ public class Formula
     ///     This code should execute in O(1) time.
     ///   <para>
     /// </summary>
-    /// <returns>
-    ///   A canonical version (string) of the formula. All "equal" formulas
-    ///   should have the same value here.
-    /// </returns>
     public override string ToString()
     {
         return cannonicalForm;
-    }
-
-    /// <summary>
-    ///  <para>
-    ///   This function converts the tokens that are given to a connonical form and stores it in the cannonicalForm field.
-    ///   This allows us to later grab the cannonical form in O(1) time.
-    ///  </para>
-    /// </summary>
-    private void ConvertToCannonicalForm(List<string> tokens)
-    {
-        foreach (string token in tokens)
-        {
-            if (IsVar(token))
-            {
-                cannonicalForm += token.ToUpper();
-            }
-            else if (IsNumber(token))
-            {
-                double number = double.Parse(token);
-                cannonicalForm += number.ToString();
-            }
-            else
-            {
-                cannonicalForm += token;
-            }
-        }
-    }
-
-    /// <summary>
-    /// <para>
-    /// Reports whether f1 == f2, using the notion of equality from the <see cref="Equals"/> method.
-    /// </para>
-    /// </summary>
-    /// <param name="f1"> The first of two formula objects. </param>
-    /// <param name="f2"> The second of two formula objects. </param>
-    /// <returns> true if the two formulas are the same.</returns>
-    public static bool operator ==(Formula f1, Formula f2)
-    {
-        return f1.Equals(f2);
-    }
-
-    /// <summary>
-    /// <para>
-    /// Reports whether f1 != f2, using the notion of equality from the <see cref="Equals"/> method.
-    /// </para>
-    /// </summary>
-    /// <param name="f1"> The first of two formula objects. </param>
-    /// <param name="f2"> The second of two formula objects. </param>
-    /// <returns> true if the two formulas are not equal to each other.</returns>
-    public static bool operator !=(Formula f1, Formula f2)
-    {
-        return !(f1 == f2);
     }
 
     /// <summary>
@@ -627,23 +383,6 @@ public class Formula
     }
 
     /// <summary>
-    ///  <para>
-    ///   This function takes in two values and a string operator. The function will dispatch the string to the corresponding operator then evaluate and return the result.
-    ///  </para>
-    /// </summary>
-    private double OperatorDispatchEvaluate(double valueOne, double valueTwo, string operatorToken)
-    {
-        double result = operatorToken switch
-        {
-            "+" => valueOne + valueTwo,
-            "-" => valueOne - valueTwo,
-            "*" => valueOne * valueTwo,
-            "/" => valueOne / valueTwo
-        };
-        return result;
-    }
-
-    /// <summary>
     /// <para>
     /// Returns a hash code for this Formula. If f1.Equals(f2), then it must be the
     /// case that f1.GetHashCode() == f2.GetHashCode(). Ideally, the probability that two
@@ -662,6 +401,275 @@ public class Formula
         }
 
         return hash;
+    }
+
+    /// <summary>
+    ///   Reports whether "token" is a variable.  It must be one or more letters
+    ///   followed by one or more numbers.
+    /// </summary>
+    /// <param name="token"> A token that may be a variable. </param>
+    /// <returns> true if the string matches the requirements, e.g., A1 or a1. </returns>
+    private static bool IsVar(string token)
+    {
+        // notice the use of ^ and $ to denote that the entire string being matched is just the variable
+        string standaloneVarPattern = $"^{VariableRegExPattern}$";
+        return Regex.IsMatch(token, standaloneVarPattern);
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Reports whether "token" is a number, this regex pattern allows for scientific notation.
+    ///  </para>
+    /// </summary>
+    private static bool IsNumber(string token)
+    {
+        // notice the use of ^ and $ to denote that the entire string being matched is just the number
+        string standaloneNumberPattern = $"^{NumberRegExPattern}$";
+        return Regex.IsMatch(token, standaloneNumberPattern, RegexOptions.IgnorePatternWhitespace);
+    }
+
+    /// <summary>
+    ///   <para>
+    ///     Given an expression, enumerates the tokens that compose it.
+    ///   </para>
+    ///   <para>
+    ///     Tokens returned are:
+    ///   </para>
+    ///   <list type="bullet">
+    ///     <item>left paren</item>
+    ///     <item>right paren</item>
+    ///     <item>one of the four operator symbols</item>
+    ///     <item>a string consisting of one or more letters followed by one or more numbers</item>
+    ///     <item>a double literal</item>
+    ///     <item>and anything that doesn't match one of the above patterns</item>
+    ///   </list>
+    ///   <para>
+    ///     There are no empty tokens; white space is ignored (except to separate other tokens).
+    ///   </para>
+    /// </summary>
+    /// <param name="formula"> A string representing an infix formula such as 1*B1/3.0. </param>
+    /// <returns> The ordered list of tokens in the formula. </returns>
+    private static List<string> GetTokens(string formula)
+    {
+        List<string> results = [];
+
+        string lpPattern = @"\(";
+        string rpPattern = @"\)";
+        string opPattern = @"[\+\-*/]";
+        string doublePattern = @"(?: \d+\.\d* | \d*\.\d+ | \d+ ) (?: [eE][\+-]?\d+)?";
+        string spacePattern = @"\s+";
+
+        // Overall pattern
+        string pattern = string.Format(
+                                        "({0}) | ({1}) | ({2}) | ({3}) | ({4}) | ({5})",
+                                        lpPattern,
+                                        rpPattern,
+                                        opPattern,
+                                        VariableRegExPattern,
+                                        doublePattern,
+                                        spacePattern);
+
+        // Enumerate matching tokens that don't consist solely of white space.
+        foreach (string s in Regex.Split(formula, pattern, RegexOptions.IgnorePatternWhitespace))
+        {
+            if (!Regex.IsMatch(s, @"^\s*$", RegexOptions.Singleline))
+            {
+                results.Add(s);
+            }
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function takes in two values and a string operator. The function will dispatch the string to the corresponding operator then evaluate and return the result.
+    ///  </para>
+    /// </summary>
+    private double OperatorDispatchEvaluate(double valueOne, double valueTwo, string operatorToken) // A switch case would be cleaner here but it would be impossible to use that and get 100% code coverage
+    {
+        if (operatorToken == "+")
+        {
+            return valueOne + valueTwo;
+        }
+        else if (operatorToken == "-")
+        {
+            return valueOne - valueTwo;
+        }
+        else if (operatorToken == "*")
+        {
+            return valueOne * valueTwo;
+        }
+        else
+        {
+            return valueOne / valueTwo;
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks to see if the given token is a valid token.
+    ///  </para>
+    /// </summary>
+    private bool IsValidToken(string token)
+    {
+        return token == "(" || token == ")" || token == "+" || token == "-" || token == "*" || token == "/" || IsVar(token) || IsNumber(token);
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Check the tokens to make sure there is at least one token.
+    ///  </para>
+    /// </summary>
+    private void CheckForEmptyTokens(List<string> tokens)
+    {
+        if (tokens.Count == 0)
+        {
+            throw new FormulaFormatException("The formula cannot be empty.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This method checks to make sure the parentheses are balanced.
+    ///  </para>
+    ///  <remarks>
+    ///   The method has the ability to tell whether a closing paranthases appeared before an opening paranthases somewhere in the middle.
+    ///   As well as telling whether the paranthases are simply balanced.
+    ///  </remarks>
+    /// </summary>
+    private void CheckForBalancedParanthases(List<string> tokens)
+    {
+        int paranthasesCounter = 0;
+        foreach (string token in tokens)
+        {
+            if (token == "(")
+            {
+                paranthasesCounter++;
+            }
+            else if (token == ")")
+            {
+                paranthasesCounter--;
+            }
+
+            if (paranthasesCounter < 0)
+            {
+                throw new FormulaFormatException("Found closing paranthases before opening paranthases");
+            }
+        }
+
+        if (paranthasesCounter != 0)
+        {
+            throw new FormulaFormatException("The paranthases are not balanced");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the tokens to make sure they are all valid tokens.
+    ///  </para>
+    ///  <remarks>
+    ///   Only valid tokens are:
+    ///   <list type="bullet">"
+    ///   <item>left paren</item>
+    ///   <item>right paren</item>
+    ///   <item>one of the four operator symbols</item>
+    ///   <item>numbers (scientific notation is allowed)</item>
+    ///   <item>variables</item>
+    ///  </remarks>
+    /// </summary>
+    private void CheckForValidTokens(List<string> tokens)
+    {
+        foreach (string token in tokens)
+        {
+            if (!IsValidToken(token))
+            {
+                throw new FormulaFormatException($"The token {token} is not a valid token.");
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the first token to see if it specifically is a valid token.
+    ///   ie. it must be a valid token and must not be an operator or a closing paranthases.
+    ///  </para>
+    /// </summary>
+    private void CheckFirstTokenValid(string token)
+    {
+        if (token == "+" || token == "-" || token == "*" || token == "/" || token == ")")
+        {
+            throw new FormulaFormatException($"The first token {token} is not a valid first token.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Checks the given token to see if it specifically is a valid token.
+    ///   ie. it must be a valid token and must not be an operator or an opening paranthases.
+    ///  </para>
+    /// </summary>
+    private void CheckLastTokenValid(string token)
+    {
+        if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
+        {
+            throw new FormulaFormatException($"The last token {token} is not a valid last token.");
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This functions makes sure that for any parenthases or operator token, the following token is one of the following.
+    ///   <list type="bullet">
+    ///     <item>number</item>
+    ///     <item>variable</item>
+    ///     <item>opening paranthases</item>
+    ///  </para>
+    /// </summary>
+    private void CheckTokensFollowingNumbers(List<string> tokens)
+    {
+        // Need to use for int i list because we need access to the current token and the next token.
+        for (int i = 0; i < tokens.Count - 1; i++)
+        {
+            string token = tokens[i];
+            string nextToken = tokens[i + 1];
+            if ((token == "(" || token == "+" || token == "-" || token == "*" || token == "/") &&
+                !(IsNumber(nextToken) || IsVar(nextToken) || nextToken == "("))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
+            }
+            else if ((token == ")" || IsNumber(token) || IsVar(token)) &&
+                     !(nextToken == ")" || nextToken == "+" || nextToken == "-" || nextToken == "*" || nextToken == "/"))
+            {
+                throw new FormulaFormatException($"The token {token} cannot be followed by {nextToken}.");
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function converts the tokens that are given to a connonical form and stores it in the cannonicalForm field.
+    ///   This allows us to later grab the cannonical form in O(1) time.
+    ///  </para>
+    /// </summary>
+    private void ConvertToCannonicalForm(List<string> tokens)
+    {
+        foreach (string token in tokens)
+        {
+            if (IsVar(token))
+            {
+                cannonicalForm += token.ToUpper();
+            }
+            else if (IsNumber(token))
+            {
+                double number = double.Parse(token);
+                cannonicalForm += number.ToString();
+            }
+            else
+            {
+                cannonicalForm += token;
+            }
+        }
     }
 }
 

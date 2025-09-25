@@ -12,7 +12,8 @@ This project contains the Spreadsheet logic for the spreadsheet program. It util
 
 ### Spreadsheet
 I believe this project will take me 6 hours to complete.
-
+The assignment took me about 6 hours. It took about 2 to understand and really get started then after that It took abouty 4 hours to code and debug the program itself.
+I did spend some time a little later making some syntax changes across the files for styling reasons but that only took about an hour.
 
 ---
 ## Log
