@@ -13,13 +13,6 @@
 ///   Started code was provided by Joe Zachary, Daniel Kopta, and H. James de St. Germain.
 ///  </remarks>
 /// </summary>
-
-// Skeleton implementation written by Joe Zachary for CS 3500, September 2013.
-// Version 1.1 (Fixed error in comment for RemoveDependency.)
-// Version 1.2 - Daniel Kopta
-// Version 1.3 - H. James de St. Germain Fall 2024
-// (Clarified meaning of dependent and dependee.)
-// (Clarified names in solution/project structure.)
 namespace CS3500.DependencyGraph;
 
 using System.Xml.Linq;
