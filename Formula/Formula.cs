@@ -570,7 +570,7 @@ public class Formula
     ///  </para>
     ///  <remarks>
     ///   Only valid tokens are:
-    ///   <list type="bullet">"
+    ///   <list type="bullet">
     ///   <item>left paren</item>
     ///   <item>right paren</item>
     ///   <item>one of the four operator symbols</item>
