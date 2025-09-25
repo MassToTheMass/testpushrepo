@@ -20,7 +20,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyGraphTests", "Dep
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetLib", "SpreadsheetLib\SpreadsheetLib.csproj", "{AC680821-F7FB-413F-AF52-DA5940069E52}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheeLibTests", "SpreadsheeLibTests\SpreadsheeLibTests.csproj", "{D7886EED-939B-4ECC-ABEC-034AC26BB02D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{D7886EED-939B-4ECC-ABEC-034AC26BB02D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
