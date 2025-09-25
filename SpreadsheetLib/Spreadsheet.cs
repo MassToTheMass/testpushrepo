@@ -12,8 +12,12 @@
 namespace CS3500.Spreadsheets;
 using System;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using CS3500.DependencyGraph;
 using CS3500.Formula;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 /// <summary>
 /// <para>
 /// Thrown to indicate that a change to a cell will cause a circular dependency.
@@ -22,6 +26,7 @@ using CS3500.Formula;
 public class CircularException : Exception
 {
 }
+
 /// <summary>
 /// <para>
 /// Thrown to indicate that a name parameter was invalid.
@@ -29,6 +34,23 @@ public class CircularException : Exception
 /// </summary>
 public class InvalidNameException : Exception
 {
+}
+
+/// <summary>
+///  <para>
+///   This class is the Cell class that represents a cell in the spreadsheet.
+///   It contains the data for the cell including its name and content.
+///  </para>
+/// </summary>
+public class Cell
+{
+    public string Name { get; set; }
+    public object Content { get; set; }
+    public Cell(string name, object content)
+    {
+        Name = name;
+        Content = content;
+    }
 }
 /// <summary>
 /// <para>
@@ -87,6 +109,25 @@ public class InvalidNameException : Exception
 public class Spreadsheet
 {
     /// <summary>
+    ///  <para>
+    ///   This is the dictionary that contains all of the cells in the spreadsheet. It maps their name to the cell object.
+    ///  </para>
+    /// </summary>
+    private readonly Dictionary<string, Cell> cells = new ();
+
+    /// <summary>
+    ///  This is the regex that checks if a cell name is valid.
+    /// </summary>
+    private readonly Regex validNameRegex = new (@"^[a-zA-Z]+[0-9]+$");
+
+    /// <summary>
+    ///  <para>
+    ///   This is the graph that contains all of the dependencies between the cells in the spreadsheet.
+    ///  </para>
+    /// </summary>
+    DependencyGraph dependencies = new();
+
+    /// <summary>
     /// Provides a copy of the names of all of the cells in the spreadsheet
     /// that contain information (i.e., not empty cells).
     /// </summary>
@@ -95,7 +136,8 @@ public class Spreadsheet
     /// </returns>
     public ISet<string> GetNamesOfAllNonemptyCells()
     {
-        throw new NotImplementedException();
+        ICollection<string> nonEmptyCells = cells.Keys;
+        return new HashSet<string>(nonEmptyCells);
     }
     /// <summary>
     /// Returns the contents (as opposed to the value) of the named cell.
@@ -112,7 +154,18 @@ public class Spreadsheet
     /// </returns>
     public object GetCellContents(string name)
     {
-        throw new NotImplementedException();
+        if (!IsValidName(name))
+        {
+            throw new InvalidNameException();
+        }
+        else if (!cells.ContainsKey(name.ToUpper()))
+        {
+            return string.Empty;
+        }
+        else
+        {
+            return cells[name.ToUpper()].Content;
+        }
     }
     /// <summary>
     /// Set the contents of the named cell to the given number.
@@ -143,7 +196,16 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, double number)
     {
-        throw new NotImplementedException();
+        if (!IsValidName(name))
+        {
+            throw new InvalidNameException();
+        }
+        else 
+        {
+            cells[name.ToUpper()] = new Cell(name.ToUpper(), number);
+            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
+        }
+        return GetCellsToRecalculate(name.ToUpper()).ToList();
     }
     /// <summary>
     /// The contents of the named cell becomes the given text.
@@ -159,7 +221,20 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
-        throw new NotImplementedException();
+        if (!IsValidName(name))
+        {
+            throw new InvalidNameException();
+        }
+        else if (text == "")
+        {
+            cells.Remove(name.ToUpper());
+        }
+        else
+        {
+            cells[name.ToUpper()] = new Cell(name.ToUpper(), text);
+            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
+        }
+        return GetCellsToRecalculate(name.ToUpper()).ToList();
     }
     /// <summary>
     /// Set the contents of the named cell to the given formula.
@@ -183,7 +258,26 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
-        throw new NotImplementedException();
+        if (!IsValidName(name))
+        {
+            throw new InvalidNameException();
+        }
+        else
+        {
+            cells[name.ToUpper()] = new Cell(name.ToUpper(), formula);
+            dependencies.ReplaceDependees(name.ToUpper(), formula.GetVariables());
+        }
+        return GetCellsToRecalculate(name.ToUpper()).ToList();
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function checks if the name is a valid cell name and returns true if it is and false if it is not.
+    ///  </para>
+    /// </summary>
+    private bool IsValidName(string name)
+    {
+        return validNameRegex.IsMatch(name);
     }
     /// <summary>
     /// Returns an enumeration, without duplicates, of the names of all cells whose
@@ -206,7 +300,7 @@ public class Spreadsheet
     /// </returns>
     private IEnumerable<string> GetDirectDependents(string name)
     {
-        throw new NotImplementedException();
+        return dependencies.GetDependents(name.ToUpper());
     }
     /// <summary>
     /// <para>
@@ -269,8 +363,7 @@ public class Spreadsheet
     /// A helper for the GetCellsToRecalculate method.
     /// FIXME: You should fully comment what is going on below using XML tags as appropriate.
     /// </summary>
-    private void Visit(string start, string name, ISet<string> visited,
-    LinkedList<string> changed)
+    private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
     {
         visited.Add(name);
         foreach (string dependent in GetDirectDependents(name))
