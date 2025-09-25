@@ -358,7 +358,6 @@ public class FormulaSyntaxTests
         Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("(5 + 3)(2 + 1)"));
     }
 
-
     // --- Tests for Other functions in the formula class ---
 
     /// <summary>

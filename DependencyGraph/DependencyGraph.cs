@@ -70,7 +70,7 @@ public class DependencyGraph
 {
     /// <summary>
     ///  <para>
-    ///   create a dictionary to hold the dependents where the key is the node and the value is a hashset of dependents
+    ///   create a dictionary to hold the dependents where the key is the node and the value is a hashset of dependents.
     ///  </para>
     /// </summary>
     private Dictionary<string, HashSet<string>> dependents = new ();

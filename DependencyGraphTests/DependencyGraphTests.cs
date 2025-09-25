@@ -193,7 +193,7 @@ public sealed class DependencyGraphTests
 
     /// <summary>
     ///  <para>
-    ///   This test will first create a bunch of strings to use as nodes in the dependency graph. 
+    ///   This test will first create a bunch of strings to use as nodes in the dependency graph.
     ///   Then it will add and remove many dependencies a couple times over.
     ///   This process will timeout after 2 seconds.
     ///   The process allows us to make sure that the dependency graph can handle a large amount of data and operations in a short amount of time.
