@@ -42,16 +42,25 @@ public class InvalidNameException : Exception
 ///   It contains the data for the cell including its name and content.
 ///  </para>
 /// </summary>
-public class Cell
+public class Cell(string name, object content)
 {
-    public string Name { get; set; }
-    public object Content { get; set; }
-    public Cell(string name, object content)
-    {
-        Name = name;
-        Content = content;
-    }
+    /// <summary>
+    ///  <para>
+    ///   Gets or sets the Name property of the cell.
+    ///   string that stores the name of the cell in it's spreadsheet format ie. A1, B2, C3.
+    ///  </para>
+    /// </summary>
+    public string Name { get; set; } = name;
+
+    /// <summary>
+    ///  <para>
+    ///   Gets or sets the Content property of the cell.
+    ///   string that stores the data of the cell. This can be a string, double, or Formula object.
+    ///  </para>
+    /// </summary>
+    public object Content { get; set; } = content;
 }
+
 /// <summary>
 /// <para>
 /// A Spreadsheet object represents the state of a simple spreadsheet. A
@@ -125,7 +134,7 @@ public class Spreadsheet
     ///   This is the graph that contains all of the dependencies between the cells in the spreadsheet.
     ///  </para>
     /// </summary>
-    DependencyGraph dependencies = new();
+    private readonly DependencyGraph dependencies = new ();
 
     /// <summary>
     /// Provides a copy of the names of all of the cells in the spreadsheet
@@ -139,6 +148,7 @@ public class Spreadsheet
         ICollection<string> nonEmptyCells = cells.Keys;
         return new HashSet<string>(nonEmptyCells);
     }
+
     /// <summary>
     /// Returns the contents (as opposed to the value) of the named cell.
     /// </summary>
@@ -167,6 +177,7 @@ public class Spreadsheet
             return cells[name.ToUpper()].Content;
         }
     }
+
     /// <summary>
     /// Set the contents of the named cell to the given number.
     /// </summary>
@@ -200,13 +211,15 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        else 
+        else
         {
             cells[name.ToUpper()] = new Cell(name.ToUpper(), number);
             dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
         }
+
         return GetCellsToRecalculate(name.ToUpper()).ToList();
     }
+
     /// <summary>
     /// The contents of the named cell becomes the given text.
     /// </summary>
@@ -225,7 +238,7 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        else if (text == "")
+        else if (text == string.Empty)
         {
             cells.Remove(name.ToUpper());
         }
@@ -234,8 +247,10 @@ public class Spreadsheet
             cells[name.ToUpper()] = new Cell(name.ToUpper(), text);
             dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
         }
+
         return GetCellsToRecalculate(name.ToUpper()).ToList();
     }
+
     /// <summary>
     /// Set the contents of the named cell to the given formula.
     /// </summary>
@@ -258,16 +273,42 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, Formula formula)
     {
+        string cellName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
         }
         else
         {
-            cells[name.ToUpper()] = new Cell(name.ToUpper(), formula);
-            dependencies.ReplaceDependees(name.ToUpper(), formula.GetVariables());
+            object oldContent = string.Empty;
+            if (cells.ContainsKey(cellName))
+            {
+                oldContent = cells[cellName].Content;
+            }
+
+            HashSet<string> oldDependees = dependencies.GetDependees(cellName).ToHashSet();
+
+            try
+            {
+                cells[name.ToUpper()] = new Cell(cellName, formula);
+                dependencies.ReplaceDependees(cellName, formula.GetVariables());
+                return GetCellsToRecalculate(cellName).ToList();
+            }
+            catch (CircularException)
+            {
+                if (oldContent.Equals(string.Empty)) // if the old cell is empty wer remove it from the dictionary
+                {
+                    cells.Remove(cellName);
+                }
+                else // if the cell was not empty we restore its old content
+                {
+                    cells[cellName] = new Cell(cellName, oldContent);
+                    dependencies.ReplaceDependees(cellName, oldDependees);
+                }
+
+                throw;
+            }
         }
-        return GetCellsToRecalculate(name.ToUpper()).ToList();
     }
 
     /// <summary>
@@ -279,6 +320,7 @@ public class Spreadsheet
     {
         return validNameRegex.IsMatch(name);
     }
+
     /// <summary>
     /// Returns an enumeration, without duplicates, of the names of all cells whose
     /// values depend directly on the value of the named cell.
@@ -302,6 +344,7 @@ public class Spreadsheet
     {
         return dependencies.GetDependents(name.ToUpper());
     }
+
     /// <summary>
     /// <para>
     /// This method is implemented for you, but makes use of your GetDirectDependents.
@@ -354,29 +397,34 @@ public class Spreadsheet
     /// </returns>
     private IEnumerable<string> GetCellsToRecalculate(string name)
     {
-        LinkedList<string> changed = new();
+        LinkedList<string> changed = new ();
         HashSet<string> visited = [];
         Visit(name, name, visited, changed);
         return changed;
     }
+
     /// <summary>
-    /// A helper for the GetCellsToRecalculate method.
-    /// FIXME: You should fully comment what is going on below using XML tags as appropriate.
+    ///  <para>
+    ///   This method is a helper method for GetCellsToRecalculate that uses a recursive search method to find all of the cells that need to be recalculated.
+    ///   It also keeps track of nodes that have already been visited to avoid infinite loops.
+    ///   If we reach the beginning ever then we know there is a circular dependecy and we throw a CircularException.
+    ///  </para>
     /// </summary>
     private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
     {
-        visited.Add(name);
-        foreach (string dependent in GetDirectDependents(name))
+        visited.Add(name); // stores cells that have already been visited that way we can check them later
+        foreach (string dependent in GetDirectDependents(name)) // iterate through every dependent of the current cell
         {
-            if (dependent.Equals(start))
+            if (dependent.Equals(start)) // if the cells dependent is the one we started with we have a circular dependency
             {
                 throw new CircularException();
             }
-            else if (!visited.Contains(dependent))
+            else if (!visited.Contains(dependent)) // if we have not visited this cell yet we visit it
             {
                 Visit(start, dependent, visited, changed);
             }
         }
-        changed.AddFirst(name);
+
+        changed.AddFirst(name); // add the cell to the list of changed cells
     }
 }

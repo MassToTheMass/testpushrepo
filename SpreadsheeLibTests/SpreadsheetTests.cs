@@ -272,4 +272,34 @@ public sealed class SpreadsheetTests
         CollectionAssert.AreEquivalent(expected.ToList(), changed.ToList());
     }
 
+    /// <summary>
+    ///  <para>
+    ///   This test makes sure that if circular exception is reached that the data remain unmodified.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void SetCellContents_CircularDependency_DoesNotCorruptState()
+    {
+        Spreadsheet spreadsheet = new();
+
+        // start the spreadsheet with valid data
+        spreadsheet.SetCellContents("A1", "5");
+        spreadsheet.SetCellContents("B1", new Formula("A1 + 2"));
+
+        // create a circular dependency
+        try
+        {
+            spreadsheet.SetCellContents("A1", new Formula("B1 + 3"));
+            Assert.Fail("Expected CircularException was not thrown.");
+        }
+        catch (CircularException)
+        {
+            // cartch the circular exception so that we can check if the spreadsheet kept the old data rather than modifying it
+        }
+
+        // verify the old data is the same
+        var contents = spreadsheet.GetCellContents("A1");
+        Assert.AreEqual("5", contents, "Spreadsheet did not roll back after CircularException.");
+    }
+
 }
