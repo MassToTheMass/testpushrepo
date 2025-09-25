@@ -1,4 +1,10 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+﻿// <copyright file="SpreadsheetTests.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+// <authors> Mason Christopherson </authors>
+// <date> 9/24/2025 </date>
+
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
@@ -28,7 +34,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfALlEmptyCells_RetrieveTwoCells_Valid()
     {
-        // Arrange
+
         Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", "5");
         spreadsheet.SetCellContents("B1", "8");
@@ -56,7 +62,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetCellContents_RetrieveFourString_Valid()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", "Four");
         Assert.AreEqual("Four", spreadsheet.GetCellContents("A1"));
     }
@@ -69,7 +75,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetCellContents_RetrieveFormula_Valid()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", new Formula("3+A2"));
         Assert.AreEqual(new Formula("3+A2"), spreadsheet.GetCellContents("A1"));
     }
@@ -82,7 +88,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfAllNonemptyCells_EmptySpreadsheet_ReturnsEmpty()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Any());
     }
 
@@ -94,8 +100,8 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfAllNonemptyCells_CellSetToEmptyString_NotIncluded()
     {
-        Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", "");
+        Spreadsheet spreadsheet = new ();
+        spreadsheet.SetCellContents("A1", string.Empty);
         Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
 
@@ -107,9 +113,9 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfAllNonemptyCells_CellOverwrittenWithEmpty_RemovedFromSet()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", "5");
-        spreadsheet.SetCellContents("A1", "");
+        spreadsheet.SetCellContents("A1", string.Empty);
         Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
 
@@ -121,7 +127,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetNamesOfAllNonemptyCells_CaseSensitivity_OnlyOneCellAdded()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("a1", "5");
         Assert.IsTrue(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
@@ -134,7 +140,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void GetCellContents_FormulaRefersToEmptyCell_FormulaStillStored()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         spreadsheet.SetCellContents("A1", new Formula("B1+5"));
         Assert.IsTrue(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
         Assert.AreEqual(new Formula("B1+5"), spreadsheet.GetCellContents("A1"));
@@ -196,7 +202,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void SetCellContents_SetStringInInvalidCell_ThrowsException()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetCellContents("1A", "I like cells"));
     }
 
@@ -208,7 +214,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void SetCellContents_SetFormulaInInvalidCell_ThrowsException()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
         Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetCellContents("23", new Formula("5+3+z1")));
     }
 
@@ -223,7 +229,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void SetCellContents_LargeDependencyGraph_RecalculatesCorrectly()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
 
         // creates cells A1 through A20 where each cell depends on the previous one
         spreadsheet.SetCellContents("A1", 1.0);
@@ -280,7 +286,7 @@ public sealed class SpreadsheetTests
     [TestMethod]
     public void SetCellContents_CircularDependency_DoesNotCorruptState()
     {
-        Spreadsheet spreadsheet = new();
+        Spreadsheet spreadsheet = new ();
 
         // start the spreadsheet with valid data
         spreadsheet.SetCellContents("A1", "5");

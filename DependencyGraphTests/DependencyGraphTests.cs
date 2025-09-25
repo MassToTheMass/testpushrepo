@@ -1,4 +1,10 @@
-﻿/// <summary>
+﻿// <copyright file="DependencyGraphTests.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+// <authors> Mason Christopherson </authors>
+// <date> 9/14/2025 </date>
+
+/// <summary>
 ///  <para>
 ///   This project was created to continue the process of building a Spreadsheet application for CS 3500 at the University of Utah.
 ///  </para>

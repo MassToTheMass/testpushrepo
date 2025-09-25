@@ -1,5 +1,5 @@
-﻿// <copyright file="FormulaSyntaxTests.cs" company="UofU-CS3500">
-//   Copyright (c) 2025 UofU-CS3500. All rights reserved.
+﻿// <copyright file="FormulaSyntaxTests.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 8/28/2025 </date>

@@ -1,14 +1,9 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-// See the LICENSE file in the project root for more information.
-
-// <copyright file="DeleteMeClass1.cs" company="UofU-CS3500">
-// Copyright (c) 2024 UofU-CS3500. All rights reserved.
+﻿// <copyright file="Spreadsheet.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-// Written by Joe Zachary for CS 3500, September 2013
-// Update by Profs Kopta and de St. Germain
-// - Updated return types
-// - Updated documentation
+// <authors> Mason Christopherson </authors>
+// <date> 9/14/2025 </date>
+
 namespace CS3500.Spreadsheets;
 using System;
 using System.ComponentModel;

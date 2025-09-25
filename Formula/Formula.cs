@@ -1,18 +1,8 @@
-﻿// <copyright file="Formula_PS2.cs" company="UofU-CS3500">
-// Copyright (c) 2024 UofU-CS3500. All rights reserved.
+﻿// <copyright file="Formula.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-// <summary>
-//   <para>
-//     This code is provides to start your assignment.  It was written
-//     by Profs Joe, Danny, and Jim.  You should keep this attribution
-//     at the top of your code where you have your header comment, along
-//     with the other required information.
-//   </para>
-//   <para>
-//     Produced for UofU CS3500, Fall 2025
-//     Modified by: Mason Christopherson
-//   </para>
-// </summary>
+// <authors> Mason Christopherson </authors>
+// <date> 8/25/2025 </date>
 
 namespace CS3500.Formula;
 

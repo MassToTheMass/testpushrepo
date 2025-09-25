@@ -1,4 +1,10 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+﻿// <copyright file="EvaluationTests.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+// <authors> Mason Christopherson </authors>
+// <date> 9/25/2025 </date>
+
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
