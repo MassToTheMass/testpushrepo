@@ -4,15 +4,6 @@
 // <authors> Mason Christopherson </authors>
 // <date> 9/14/2025 </date>
 
-/// <summary>
-///  <para>
-///   This project was created to continue the process of building a Spreadsheet application for CS 3500 at the University of Utah.
-///  </para>
-///  <remarks>
-///   This was made by Mason Christopherson.
-///   Started code was provided by Joe Zachary, Daniel Kopta, and H. James de St. Germain.
-///  </remarks>
-/// </summary>
 namespace CS3500.DependencyGraph;
 
 using System.Xml.Linq;
