@@ -576,6 +576,7 @@ public class Formula
     ///   <item>one of the four operator symbols</item>
     ///   <item>numbers (scientific notation is allowed)</item>
     ///   <item>variables</item>
+    ///   </list>
     ///  </remarks>
     /// </summary>
     private void CheckForValidTokens(List<string> tokens)
@@ -673,28 +674,28 @@ public class Formula
     }
 }
 
+/// <summary>
+/// Used as a possible return value of the Formula.Evaluate method.
+/// </summary>
+public class FormulaError
+{
     /// <summary>
-    /// Used as a possible return value of the Formula.Evaluate method.
+    /// Initializes a new instance of the <see cref="FormulaError"/> class.
+    /// <para>
+    /// Constructs a FormulaError containing the explanatory reason.
+    /// </para>
     /// </summary>
-    public class FormulaError
+    /// <param name="message"> Contains a message for why the error occurred.</param>
+    public FormulaError(string message)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="FormulaError"/> class.
-        /// <para>
-        /// Constructs a FormulaError containing the explanatory reason.
-        /// </para>
-        /// </summary>
-        /// <param name="message"> Contains a message for why the error occurred.</param>
-        public FormulaError(string message)
-        {
-            Reason = message;
-        }
-
-        /// <summary>
-        /// Gets the reason why this FormulaError was created.
-        /// </summary>
-        public string Reason { get; private set; }
+        Reason = message;
     }
+
+    /// <summary>
+    /// Gets the reason why this FormulaError was created.
+    /// </summary>
+    public string Reason { get; private set; }
+}
 
 /// <summary>
 /// Any method meeting this type signature can be used for
