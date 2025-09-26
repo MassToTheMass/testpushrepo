@@ -1,5 +1,5 @@
-﻿// <copyright file="Formula.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="Formula.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 8/25/2025 </date>
@@ -368,11 +368,9 @@ public class Formula
 
         return valueStack.Pop();
 
-        /// <summary>
-        /// This function contains the repeated functionality of popping the value stack twice and applying the top operator to the two values.
-        /// The funciton will return the performed operation using the Dispatch function while also popping the stacks appropriately.
-        /// It will add the final value back onto the value stack.
-        /// </summary>
+        // This function contains the repeated functionality of popping the value stack twice and applying the top operator to the two values.
+        // The funciton will return the performed operation using the Dispatch function while also popping the stacks appropriately.
+        // It will add the final value back onto the value stack.
         void EvaluateStacks()
         {
             double numberOne = valueStack.Pop();
