@@ -249,12 +249,14 @@ public class Spreadsheet
             }
             catch (CircularException)
             {
-                if (oldContent.Equals(string.Empty)) // if the old cell is empty wer remove it from the dictionary
+                // if the old cell is empty wer remove it from the dictionary
+                if (oldContent.Equals(string.Empty))
                 {
                     cells.Remove(cellName);
                 }
-                else // if the cell was not empty we restore its old content
+                else
                 {
+                    // if the cell was not empty we restore its old content
                     cells[cellName] = new Cell(cellName, oldContent);
                     dependencies.ReplaceDependees(cellName, oldDependees);
                 }
