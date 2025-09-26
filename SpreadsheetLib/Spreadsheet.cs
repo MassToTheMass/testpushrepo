@@ -365,19 +365,25 @@ public class Spreadsheet
     /// </summary>
     private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
     {
-        visited.Add(name); // stores cells that have already been visited that way we can check them later
-        foreach (string dependent in GetDirectDependents(name)) // iterate through every dependent of the current cell
+        // stores cells that have already been visited that way we can check them later
+        visited.Add(name);
+
+        // iterate through every dependent of the current cell
+        foreach (string dependent in GetDirectDependents(name))
         {
-            if (dependent.Equals(start)) // if the cells dependent is the one we started with we have a circular dependency
+            // if the cells dependent is the one we started with we have a circular dependency
+            if (dependent.Equals(start))
             {
                 throw new CircularException();
             }
-            else if (!visited.Contains(dependent)) // if we have not visited this cell yet we visit it
+            else if (!visited.Contains(dependent))
             {
+                // if we have not visited this cell yet we visit it
                 Visit(start, dependent, visited, changed);
             }
         }
 
-        changed.AddFirst(name); // add the cell to the list of changed cells
+        // add the cell to the list of changed cells
+        changed.AddFirst(name);
     }
 }
