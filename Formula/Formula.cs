@@ -295,10 +295,10 @@ public class Formula
         List<string> tokens = GetTokens(this.ToString());
         foreach (string token in tokens)
         {
-            if (IsNumber(token) || IsVar(token)) // if token is a number or a variable
+            if (IsNumber(token) || IsVar(token))
             {
                 double numberToken;
-                if (IsVar(token)) // deal with variables by converting them to doubles or returning the Error
+                if (IsVar(token))
                 {
                     try
                     {
@@ -333,7 +333,7 @@ public class Formula
                     valueStack.Push(numberToken);
                 }
             }
-            else if (token == "+" || token == "-") // if token is + or -
+            else if (token == "+" || token == "-")
             {
                 if (operatorStack.Count == 0)
                 {
@@ -349,11 +349,11 @@ public class Formula
                     operatorStack.Push(token);
                 }
             }
-            else if (token == "*" || token == "/" || token == "(") // if token is *, /, ) push it onto the operator stack
+            else if (token == "*" || token == "/" || token == "(")
             {
                 operatorStack.Push(token);
             }
-            else // if its not any of the other tokens it must be a )
+            else
             {
                 if (operatorStack.Peek() == "+" || operatorStack.Peek() == "-")
                 {
