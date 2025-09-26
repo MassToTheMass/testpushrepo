@@ -1,10 +1,8 @@
 ﻿// <copyright file="Formula.cs" company="UofU-CS3500">
-// Copyright (c) 2024 UofU-CS3500. All rights reserved.
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 8/25/2025 </date>
-
-namespace CS3500.Formula;
 
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
@@ -13,6 +11,24 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+
+namespace CS3500.Formula;
+
+/// <summary>
+/// Any method meeting this type signature can be used for
+/// looking up the value of a variable. In general the expected behavior is that
+/// the Lookup method will "know" about all variables in a formula
+/// and return their appropriate value.
+/// </summary>
+/// <exception cref="ArgumentException">
+/// If a variable name is provided that is not recognized by the implementing method,
+/// then the method should throw an ArgumentException.
+/// </exception>
+/// <param name="variableName">
+/// The name of the variable (e.g., "A1") to lookup.
+/// </param>
+/// <returns> The value of the given variable (if one exists). </returns>
+public delegate double Lookup(string variableName);
 
 /// <summary>
 ///   <para>
@@ -274,8 +290,8 @@ public class Formula
     /// <returns> Either a double or a formula error, based on evaluating the formula.</returns>
     public object Evaluate(Lookup lookup)
     {
-        Stack<double> valueStack = new ();
-        Stack<string> operatorStack = new ();
+        Stack<double> valueStack = new();
+        Stack<string> operatorStack = new();
         List<string> tokens = GetTokens(this.ToString());
         foreach (string token in tokens)
         {
@@ -670,63 +686,5 @@ public class Formula
                 cannonicalForm += token;
             }
         }
-    }
-}
-
-/// <summary>
-/// Used as a possible return value of the Formula.Evaluate method.
-/// </summary>
-public class FormulaError
-{
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FormulaError"/> class.
-    /// <para>
-    /// Constructs a FormulaError containing the explanatory reason.
-    /// </para>
-    /// </summary>
-    /// <param name="message"> Contains a message for why the error occurred.</param>
-    public FormulaError(string message)
-    {
-        Reason = message;
-    }
-
-    /// <summary>
-    /// Gets the reason why this FormulaError was created.
-    /// </summary>
-    public string Reason { get; private set; }
-}
-
-/// <summary>
-/// Any method meeting this type signature can be used for
-/// looking up the value of a variable. In general the expected behavior is that
-/// the Lookup method will "know" about all variables in a formula
-/// and return their appropriate value.
-/// </summary>
-/// <exception cref="ArgumentException">
-/// If a variable name is provided that is not recognized by the implementing method,
-/// then the method should throw an ArgumentException.
-/// </exception>
-/// <param name="variableName">
-/// The name of the variable (e.g., "A1") to lookup.
-/// </param>
-/// <returns> The value of the given variable (if one exists). </returns>
-public delegate double Lookup(string variableName);
-
-/// <summary>
-///   Used to report syntax errors in the argument to the Formula constructor.
-/// </summary>
-public class FormulaFormatException : Exception
-{
-    /// <summary>
-    ///   Initializes a new instance of the <see cref="FormulaFormatException"/> class.
-    ///   <para>
-    ///      Constructs a FormulaFormatException containing the explanatory message.
-    ///   </para>
-    /// </summary>
-    /// <param name="message"> A developer defined message describing why the exception occured.</param>
-    public FormulaFormatException(string message)
-        : base(message)
-    {
-        // All this does is call the base constructor. No extra code needed.
     }
 }

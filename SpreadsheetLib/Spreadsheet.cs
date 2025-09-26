@@ -1,10 +1,9 @@
-﻿// <copyright file="Spreadsheet.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="Spreadsheet.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 9/14/2025 </date>
 
-namespace CS3500.Spreadsheets;
 using System;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
@@ -13,48 +12,7 @@ using CS3500.DependencyGraph;
 using CS3500.Formula;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-/// <summary>
-/// <para>
-/// Thrown to indicate that a change to a cell will cause a circular dependency.
-/// </para>
-/// </summary>
-public class CircularException : Exception
-{
-}
-
-/// <summary>
-/// <para>
-/// Thrown to indicate that a name parameter was invalid.
-/// </para>
-/// </summary>
-public class InvalidNameException : Exception
-{
-}
-
-/// <summary>
-///  <para>
-///   This class is the Cell class that represents a cell in the spreadsheet.
-///   It contains the data for the cell including its name and content.
-///  </para>
-/// </summary>
-public class Cell(string name, object content)
-{
-    /// <summary>
-    ///  <para>
-    ///   Gets or sets the Name property of the cell.
-    ///   string that stores the name of the cell in it's spreadsheet format ie. A1, B2, C3.
-    ///  </para>
-    /// </summary>
-    public string Name { get; set; } = name;
-
-    /// <summary>
-    ///  <para>
-    ///   Gets or sets the Content property of the cell.
-    ///   string that stores the data of the cell. This can be a string, double, or Formula object.
-    ///  </para>
-    /// </summary>
-    public object Content { get; set; } = content;
-}
+namespace CS3500.Spreadsheets;
 
 /// <summary>
 /// <para>
@@ -117,19 +75,19 @@ public class Spreadsheet
     ///   This is the dictionary that contains all of the cells in the spreadsheet. It maps their name to the cell object.
     ///  </para>
     /// </summary>
-    private readonly Dictionary<string, Cell> cells = new ();
+    private readonly Dictionary<string, Cell> cells = [];
 
     /// <summary>
     ///  This is the regex that checks if a cell name is valid.
     /// </summary>
-    private readonly Regex validNameRegex = new (@"^[a-zA-Z]+[0-9]+$");
+    private readonly Regex validNameRegex = new(@"^[a-zA-Z]+[0-9]+$");
 
     /// <summary>
     ///  <para>
     ///   This is the graph that contains all of the dependencies between the cells in the spreadsheet.
     ///  </para>
     /// </summary>
-    private readonly DependencyGraph dependencies = new ();
+    private readonly CS3500.DependencyGraph.DependencyGraph dependencies = new();
 
     /// <summary>
     /// Provides a copy of the names of all of the cells in the spreadsheet
@@ -266,7 +224,7 @@ public class Spreadsheet
     /// <returns>
     /// The same list as defined in <see cref="SetCellContents(string, double)"/>.
     /// </returns>
-    public IList<string> SetCellContents(string name, Formula formula)
+    public IList<string> SetCellContents(string name, CS3500.Formula.Formula formula)
     {
         string cellName = name.ToUpper();
         if (!IsValidName(name))
@@ -392,7 +350,7 @@ public class Spreadsheet
     /// </returns>
     private IEnumerable<string> GetCellsToRecalculate(string name)
     {
-        LinkedList<string> changed = new ();
+        LinkedList<string> changed = new();
         HashSet<string> visited = [];
         Visit(name, name, visited, changed);
         return changed;

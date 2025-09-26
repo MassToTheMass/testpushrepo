@@ -1,10 +1,8 @@
-﻿// <copyright file="EvaluationTests.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="EvaluationTests.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 9/25/2025 </date>
-
-namespace FormulaTests;
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +11,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CS3500.Formula;
+
+namespace FormulaTests;
 
 /// <summary>
 ///  <para>
@@ -185,7 +185,7 @@ public class EvaluationTests
     [DataRow("3+A1")]
     public void Evaluate_TestUnknownVariable_FormulaError(string formulaInput)
     {
-        Formula currentFormula = new (formulaInput);
+        Formula currentFormula = new(formulaInput);
         Assert.IsInstanceOfType<FormulaError>(currentFormula.Evaluate(variable => throw new ArgumentException()));
     }
 
@@ -201,8 +201,8 @@ public class EvaluationTests
     [DataRow("1+(2-3)*4/5", "1+(2-3)*4/5", DisplayName="Exactly equal Formulas")]
     public void Equals_TestEquivilentTokenFunctions_Valid(string formulaInputFirst, string formulaInputSecond)
     {
-        Formula formulaOne = new (formulaInputFirst);
-        Formula formulaTwo = new (formulaInputSecond);
+        Formula formulaOne = new(formulaInputFirst);
+        Formula formulaTwo = new(formulaInputSecond);
         Assert.IsTrue(formulaOne.Equals(formulaTwo));
     }
 
@@ -221,8 +221,8 @@ public class EvaluationTests
     [DataRow("1+(2-3)*4/5", "1+(2-3)*4/5", DisplayName = "Exactly equal Formulas")]
     public void GetHashCode_TestEquivilentTokenFunctions_Valid(string formulaInputFirst, string formulaInputSecond)
     {
-        Formula formulaOne = new (formulaInputFirst);
-        Formula formulaTwo = new (formulaInputSecond);
+        Formula formulaOne = new(formulaInputFirst);
+        Formula formulaTwo = new(formulaInputSecond);
         Assert.IsTrue(formulaOne.GetHashCode() == formulaTwo.GetHashCode());
     }
 
@@ -238,8 +238,8 @@ public class EvaluationTests
     [DataRow("5*(2+(3*3))", "5*(2+(3*3))", DisplayName = "Compare same Formulas with Double Equals")]
     public void DoubleEquals_CompareEqualFunctions_Equal(string formulaInputFirst, string formulaInputSecond)
     {
-        Formula formulaOne = new (formulaInputFirst);
-        Formula formulaTwo = new (formulaInputSecond);
+        Formula formulaOne = new(formulaInputFirst);
+        Formula formulaTwo = new(formulaInputSecond);
         Assert.IsTrue(formulaOne == formulaTwo);
     }
 
@@ -255,8 +255,8 @@ public class EvaluationTests
     [DataRow("(7/2)", "5*(2+(3*3))", DisplayName = "Compare same Formulas with Not Equals")]
     public void NotEquals_CompareEqualFunctions_NotEqual(string formulaInputFirst, string formulaInputSecond)
     {
-        Formula formulaOne = new (formulaInputFirst);
-        Formula formulaTwo = new (formulaInputSecond);
+        Formula formulaOne = new(formulaInputFirst);
+        Formula formulaTwo = new(formulaInputSecond);
         Assert.IsTrue(formulaOne != formulaTwo);
     }
 
@@ -266,7 +266,7 @@ public class EvaluationTests
     [TestMethod]
     public void Equals_TestNullComparison_NotEqual()
     {
-        Formula formulaOne = new ("2");
+        Formula formulaOne = new("2");
 
         Assert.IsFalse(formulaOne.Equals(null));
     }
@@ -284,7 +284,7 @@ public class EvaluationTests
     /// <param name="variableValue"> This paramater is used when we have a variable in the equation.</param>
     private void AssertFormulaEquals(string formulaInput, double expectedValue, double variableValue = 0)
     {
-        Formula currentFormula = new (formulaInput);
+        Formula currentFormula = new(formulaInput);
         Assert.AreEqual(expectedValue, currentFormula.Evaluate(variable => variableValue));
     }
 
@@ -300,7 +300,7 @@ public class EvaluationTests
     /// <param name="variableValue"> This paramater is used when we have a variable in the equation.</param>
     private void AssertFormulaError(string formulaInput, double variableValue = 0)
     {
-        Formula currentFormula = new (formulaInput);
+        Formula currentFormula = new(formulaInput);
         Assert.IsInstanceOfType<FormulaError>(currentFormula.Evaluate(variable => variableValue));
     }
 }

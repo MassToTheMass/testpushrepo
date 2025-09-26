@@ -1,14 +1,14 @@
-﻿// <copyright file="FormulaSyntaxTests.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="FormulaSyntaxTests.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 8/28/2025 </date>
 
-namespace CS3500.FormulaTests;
-
 using System.ComponentModel;
 using System.Security.Cryptography;
-using CS3500.Formula; // Change this using statement to use different formula implementations.
+using CS3500.Formula;
+
+namespace CS3500.FormulaTests;
 
 /// <summary>
 ///   <para>
@@ -31,7 +31,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestNoTokens_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula(string.Empty));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula(string.Empty));
     }
 
     /// <summary>
@@ -47,7 +47,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOneTokenNumber_Valid( )
     {
-        _ = new Formula( "5" );
+        _ = new CS3500.Formula.Formula( "5" );
     }
 
     // --- Tests for Valid Token Rule ---
@@ -64,7 +64,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestAllValidTokens_Valid( )
     {
-        _ = new Formula( "5 + (3e2 - 4.2E-1) * AT34 / 8" );
+        _ = new CS3500.Formula.Formula( "5 + (3e2 - 4.2E-1) * AT34 / 8" );
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestDollarSignToken_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 + 2$"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("5 + 2$"));
     }
 
     // --- Tests for Closing Parenthesis Rule
@@ -97,7 +97,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestClosingParanthesisOnly_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 + 2)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("5 + 2)"));
     }
 
     // --- Tests for Balanced Parentheses Rule
@@ -114,7 +114,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestBalancedParanthesis_Valid()
     {
-        _ = new Formula("(5 + 2) * (3 - 1)");
+        _ = new CS3500.Formula.Formula("(5 + 2) * (3 - 1)");
     }
 
     /// <summary>
@@ -129,7 +129,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestUnbalancedParanthesis_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("(5 + 2 * (3 - 1)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("(5 + 2 * (3 - 1)"));
     }
 
     // --- Tests for First Token Rule ---
@@ -147,7 +147,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestFirstTokenNumber_Valid( )
     {
-        _ = new Formula( "1+1" );
+        _ = new CS3500.Formula.Formula( "1+1" );
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestFirstTokenParantheses_Valid( )
     {
-        _ = new Formula("(1+1)");
+        _ = new CS3500.Formula.Formula("(1+1)");
     }
 
     /// <summary>
@@ -179,7 +179,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestFirstTokenVariable_Valid( )
     {
-        _ = new Formula("A1+1");
+        _ = new CS3500.Formula.Formula("A1+1");
     }
 
     /// <summary>
@@ -195,7 +195,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestFirstTokenOperator_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("+1+1"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("+1+1"));
     }
 
     // --- Tests for  Last Token Rule ---
@@ -214,7 +214,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestLastTokenVariable_Valid( )
     {
-        _ = new Formula("6+C14");
+        _ = new CS3500.Formula.Formula("6+C14");
     }
 
     /// <summary>
@@ -226,7 +226,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestLastTokenOperator_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => (_ = new Formula("6+C14-")));
+        Assert.ThrowsExactly<FormulaFormatException>( ( ) => (_ = new CS3500.Formula.Formula("6+C14-")));
     }
 
     // --- Tests for Parentheses/Operator Following Rule ---
@@ -244,7 +244,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestVariableFollowingParanthases_Valid( )
     {
-        _ = new Formula("(A23 + 3)");
+        _ = new CS3500.Formula.Formula("(A23 + 3)");
     }
 
     /// <summary>
@@ -260,7 +260,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestParanthasesFollowingParanthases_Valid( )
     {
-        _ = new Formula("((5 + 4) + 3)");
+        _ = new CS3500.Formula.Formula("((5 + 4) + 3)");
     }
 
     /// <summary>
@@ -276,7 +276,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOperatorFollowingParanthases_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 (+ 3)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("5 (+ 3)"));
     }
 
     // --- Tests for Extra Following Rule ---
@@ -295,7 +295,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestParanthasesFollowingClosingParantheses_Valid( )
     {
-        _ = new Formula("(5 + (4 + 2)) / 2");
+        _ = new CS3500.Formula.Formula("(5 + (4 + 2)) / 2");
     }
 
     /// <summary>
@@ -311,7 +311,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestParanthesesFollowingVariable_Valid( )
     {
-        _ = new Formula("(3 + A1)");
+        _ = new CS3500.Formula.Formula("(3 + A1)");
     }
 
     /// <summary>
@@ -322,7 +322,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestClosingParanthesesFollowingOpeningParantheses_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new Formula("5 + () + 3"));
+        Assert.ThrowsExactly<FormulaFormatException>( ( ) => _ = new CS3500.Formula.Formula("5 + () + 3"));
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestNumberFollowingNumber_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("5 3 + 2"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("5 3 + 2"));
     }
 
     /// <summary>
@@ -344,7 +344,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOperatorFollowingOperator_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("1 + + 1"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("1 + + 1"));
     }
 
     /// <summary>
@@ -355,7 +355,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void FormulaConstructor_TestOpeningParanthesesFollowingClosingParantheses_Invalid()
     {
-        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new Formula("(5 + 3)(2 + 1)"));
+        Assert.ThrowsExactly<FormulaFormatException>(() => _ = new CS3500.Formula.Formula("(5 + 3)(2 + 1)"));
     }
 
     // --- Tests for Other functions in the formula class ---
@@ -371,7 +371,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void GetVariables_TestGetVariables_Valid( )
     {
-        Formula formula = new Formula("A1 + B2 - C3 * D4 / E5 + A1");
+        CS3500.Formula.Formula formula = new CS3500.Formula.Formula("A1 + B2 - C3 * D4 / E5 + A1");
         HashSet<string> expectedVariables = new HashSet<string> { "A1", "B2", "C3", "D4", "E5" };
         HashSet<string> actualVariables = new HashSet<string>(formula.GetVariables());
         CollectionAssert.AreEquivalent(expectedVariables.ToList(), actualVariables.ToList());
@@ -385,7 +385,7 @@ public class FormulaSyntaxTests
     [TestMethod]
     public void ToString_TestCanonicalForm_Valid( )
     {
-        Formula formula = new ("a1 + 2 - c3 *D4 /5 + A1");
+        CS3500.Formula.Formula formula = new("a1 + 2 - c3 *D4 /5 + A1");
         string expectedCanonicalForm = "A1+2-C3*D4/5+A1";
         string actualCanonicalForm = formula.ToString();
         Assert.AreEqual(expectedCanonicalForm, actualCanonicalForm);

@@ -1,12 +1,12 @@
-﻿// <copyright file="DependencyGraph.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="DependencyGraph.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 9/14/2025 </date>
 
-namespace CS3500.DependencyGraph;
-
 using System.Xml.Linq;
+
+namespace CS3500.DependencyGraph;
 
 /// <summary>
 /// <para>
@@ -57,7 +57,7 @@ public class DependencyGraph
     ///   create a dictionary to hold the dependents where the key is the node and the value is a hashset of dependents.
     ///  </para>
     /// </summary>
-    private Dictionary<string, HashSet<string>> dependents = new ();
+    private Dictionary<string, HashSet<string>> dependents = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DependencyGraph"/> class.
@@ -140,7 +140,7 @@ public class DependencyGraph
     /// <returns> The dependees of nodeName. </returns>
     public IEnumerable<string> GetDependees(string nodeName)
     {
-        HashSet<string> dependees = new ();
+        HashSet<string> dependees = new();
         foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
         {
             if (entry.Value.Contains(nodeName))

@@ -1,5 +1,5 @@
-﻿// <copyright file="DependencyGraphTests.cs" company="PlaceholderCompany">
-// Copyright (c) PlaceholderCompany. All rights reserved.
+﻿// <copyright file="DependencyGraphTests.cs" company="UofU-CS3500">
+// Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
 // <date> 9/14/2025 </date>
@@ -14,9 +14,9 @@
 ///  </remarks>
 /// </summary>
 
-namespace DependencyGraphTests;
-
 using CS3500.DependencyGraph;
+
+namespace DependencyGraphTests;
 
 /// <summary>
 ///  <para>
@@ -37,7 +37,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void HasDependents_CheckForDependents_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         Assert.IsTrue(dg.HasDependents("A1"));
         Assert.IsFalse(dg.HasDependents("B2"));
@@ -51,7 +51,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void HasDependees_CheckForNewDependees_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         Assert.IsTrue(dg.HasDependees("B2"));
         Assert.IsFalse(dg.HasDependees("A1"));
@@ -65,7 +65,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void Size_CheckSizeOfNewGraph_Zero()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         Assert.IsTrue(dg.Size == 0);
     }
 
@@ -77,7 +77,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void Size_CheckSizeAfterAddingThreeDependencies_Three()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
@@ -92,12 +92,12 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void GetDependents_CheckDependentsOfNode_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
-        HashSet<string> dependentsOfA1 = new () { "B2", "C3" }; // Creates a new HashSet with the expected dependents of A1
+        HashSet<string> dependentsOfA1 = new() { "B2", "C3" }; // Creates a new HashSet with the expected dependents of A1
         CollectionAssert.AreEquivalent(dependentsOfA1.ToList(), dg.GetDependents("A1").ToList());
     }
 
@@ -109,12 +109,12 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void GetDependees_CheckDependeesOfNode_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
 
-        HashSet<string> dependeesOfC3 = new () { "A1", "B2" }; // Creates a new HashSet with the expected dependees of C3
+        HashSet<string> dependeesOfC3 = new() { "A1", "B2" }; // Creates a new HashSet with the expected dependees of C3
         CollectionAssert.AreEquivalent(dependeesOfC3.ToList(), dg.GetDependees("C3").ToList());
     }
 
@@ -129,7 +129,7 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void RemoveDependency_CheckSizeAndListsAfterRemoval_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.RemoveDependency("A1", "B2");
         Assert.IsTrue(dg.Size == 0); // Check that the size is 0 after removing the dependency
@@ -148,11 +148,11 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void ReplaceDependents_CheckDependentsAfterReplacement_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
-        HashSet<string> newDependents = new () { "D4", "E5" }; // Creates a new HashSet with the new dependents of A1
+        HashSet<string> newDependents = new() { "D4", "E5" }; // Creates a new HashSet with the new dependents of A1
         dg.ReplaceDependents("A1", newDependents);
         CollectionAssert.AreEquivalent(newDependents.ToList(), dg.GetDependents("A1").ToList());
     }
@@ -165,11 +165,11 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void ReplaceDependees_CheckDependeesAfterReplacement_Valid()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
-        HashSet<string> newDependees = new () { "D4", "E5" }; // Creates a new HashSet with the new dependees of C3
+        HashSet<string> newDependees = new() { "D4", "E5" }; // Creates a new HashSet with the new dependees of C3
         dg.ReplaceDependees("C3", newDependees);
         CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependees("C3").ToList());
     }
@@ -182,11 +182,11 @@ public sealed class DependencyGraphTests
     [TestMethod]
     public void ReplaceDependees_CheckDependeesAfterReplacement_NoPreviousDependees()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
         dg.AddDependency("A1", "B2");
         dg.AddDependency("A1", "C3");
         dg.AddDependency("B2", "C3");
-        HashSet<string> newDependees = new () { "D4", "E5" }; // Creates a new HashSet with the new dependees of D4
+        HashSet<string> newDependees = new() { "D4", "E5" }; // Creates a new HashSet with the new dependees of D4
         dg.ReplaceDependents("D4", newDependees);
         CollectionAssert.AreEquivalent(newDependees.ToList(), dg.GetDependents("D4").ToList());
     }
@@ -203,7 +203,7 @@ public sealed class DependencyGraphTests
     [Timeout(2000)]
     public void StressTest()
     {
-        DependencyGraph dg = new ();
+        DependencyGraph dg = new();
 
         // A bunch of strings to use
         const int SIZE = 200;
