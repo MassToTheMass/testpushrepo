@@ -9,7 +9,7 @@ using System.ComponentModel;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using CS3500.DependencyGraph;
-using CS3500.Formula;
+using CS3500.Formulas;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CS3500.Spreadsheets;
@@ -224,7 +224,7 @@ public class Spreadsheet
     /// <returns>
     /// The same list as defined in <see cref="SetCellContents(string, double)"/>.
     /// </returns>
-    public IList<string> SetCellContents(string name, CS3500.Formula.Formula formula)
+    public IList<string> SetCellContents(string name, Formula formula)
     {
         string cellName = name.ToUpper();
         if (!IsValidName(name))

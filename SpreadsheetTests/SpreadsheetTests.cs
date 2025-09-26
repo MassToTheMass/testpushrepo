@@ -4,7 +4,7 @@
 // <authors> Mason Christopherson </authors>
 // <date> 9/24/2025 </date>
 
-using CS3500.Formula;
+using CS3500.Formulas;
 using CS3500.Spreadsheets;
 
 namespace SpreadsheetLibTests;
