@@ -1,8 +1,6 @@
 ﻿// <copyright file="Formula.cs" company="UofU-CS3500">
 // Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
-// <authors> Mason Christopherson </authors>
-// <date> 8/25/2025 </date>
 
 namespace CS3500.Formula;
 
