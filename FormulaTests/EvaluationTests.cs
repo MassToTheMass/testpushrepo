@@ -10,7 +10,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using CS3500.Formula;
+using CS3500.Formulas;
 
 namespace FormulaTests;
 

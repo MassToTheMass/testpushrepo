@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CS3500.Formula;
+namespace CS3500.Formulas;
 
 /// <summary>
 ///   Used to report syntax errors in the argument to the Formula constructor.

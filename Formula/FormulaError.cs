@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CS3500.Formula;
+namespace CS3500.Formulas;
 
 /// <summary>
 /// Used as a possible return value of the Formula.Evaluate method.
