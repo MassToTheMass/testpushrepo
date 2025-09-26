@@ -343,7 +343,7 @@ public class Spreadsheet
     /// IT WON'T WORK UNTIL GetDirectDependents IS IMPLEMENTED CORRECTLY.
     /// </para>
     /// </summary>
-    /// <param name="name"> The name of the cell. Requires that name be a valid cell name.</ param >
+    /// <param name="name"> The name of the cell. Requires that name be a valid cell name.</param>
     /// <returns>
     /// Returns an enumeration of the names of all cells whose values must
     /// be recalculated.
