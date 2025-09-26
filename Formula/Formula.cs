@@ -625,6 +625,7 @@ public class Formula
     ///     <item>number</item>
     ///     <item>variable</item>
     ///     <item>opening paranthases</item>
+    ///   </list>
     ///  </para>
     /// </summary>
     private void CheckTokensFollowingNumbers(List<string> tokens)
