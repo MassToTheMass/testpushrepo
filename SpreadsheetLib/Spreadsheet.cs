@@ -164,13 +164,13 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        else
-        {
-            cells[name.ToUpper()] = new Cell(name.ToUpper(), number);
-            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
-        }
 
-        return GetCellsToRecalculate(name.ToUpper()).ToList();
+        string upperName = name.ToUpperInvariant();
+        cells[upperName] = new Cell(upperName, number);
+        dependencies.ReplaceDependees(upperName, Array.Empty<string>());
+
+        var affected = GetCellsToRecalculate(upperName);
+        return affected is IList<string> list ? list : affected.ToList();
     }
 
     /// <summary>
@@ -187,21 +187,23 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
+        string upperName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
         }
+
+        // if string is empty we remove the cell from the dictionary and its dependencies
         else if (text == string.Empty)
         {
-            cells.Remove(name.ToUpper());
-        }
-        else
-        {
-            cells[name.ToUpper()] = new Cell(name.ToUpper(), text);
-            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
+            cells.Remove(upperName);
+            dependencies.ReplaceDependees(upperName, Array.Empty<string>());
+            return GetCellsToRecalculate(upperName).ToList();
         }
 
-        return GetCellsToRecalculate(name.ToUpper()).ToList();
+        cells[upperName] = new Cell(upperName, text);
+        dependencies.ReplaceDependees(upperName, Array.Empty<string>());
+        return GetCellsToRecalculate(upperName).ToList();
     }
 
     /// <summary>
@@ -231,38 +233,37 @@ public class Spreadsheet
         {
             throw new InvalidNameException();
         }
-        else
+
+        object oldContent = string.Empty;
+        if (cells.ContainsKey(cellName))
         {
-            object oldContent = string.Empty;
-            if (cells.ContainsKey(cellName))
+            oldContent = cells[cellName].Content;
+        }
+
+        HashSet<string> oldDependees = dependencies.GetDependees(cellName).ToHashSet();
+
+        try
+        {
+            cells[cellName] = new Cell(cellName, formula);
+            var newVars = formula.GetVariables();
+            dependencies.ReplaceDependees(cellName, newVars);
+            return GetCellsToRecalculate(cellName).ToList();
+        }
+        catch (CircularException)
+        {
+            // if the old cell is empty wer remove it from the dictionary
+            if (oldContent.Equals(string.Empty))
             {
-                oldContent = cells[cellName].Content;
+                cells.Remove(cellName);
+            }
+            else
+            {
+                // if the cell was not empty we restore its old content
+                cells[cellName] = new Cell(cellName, oldContent);
+                dependencies.ReplaceDependees(cellName, oldDependees);
             }
 
-            HashSet<string> oldDependees = dependencies.GetDependees(cellName).ToHashSet();
-
-            try
-            {
-                cells[name.ToUpper()] = new Cell(cellName, formula);
-                dependencies.ReplaceDependees(cellName, formula.GetVariables());
-                return GetCellsToRecalculate(cellName).ToList();
-            }
-            catch (CircularException)
-            {
-                // if the old cell is empty wer remove it from the dictionary
-                if (oldContent.Equals(string.Empty))
-                {
-                    cells.Remove(cellName);
-                }
-                else
-                {
-                    // if the cell was not empty we restore its old content
-                    cells[cellName] = new Cell(cellName, oldContent);
-                    dependencies.ReplaceDependees(cellName, oldDependees);
-                }
-
-                throw;
-            }
+            throw;
         }
     }
 
