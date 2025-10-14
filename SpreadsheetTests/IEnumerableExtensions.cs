@@ -27,7 +27,6 @@ public static class IEnumerableExtensions
     public static bool Matches(this IEnumerable<string> source, params string[]
     items)
     {
-        return (source.Count() == items.Length) && items.All(item =>
-        source.Contains(item));
+        return (source.Count() == items.Length) && items.All(item => source.Contains(item));
     }
 }

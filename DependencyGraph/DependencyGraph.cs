@@ -97,9 +97,9 @@ public class DependencyGraph
     /// <param name="nodeName"> The name of the node.</param>
     /// <returns> true if the node has dependents. </returns>
     public bool HasDependents(string nodeName)
-        {
-            return dependents.ContainsKey(nodeName) && dependents[nodeName].Count > 0;
-        }
+    {
+        return dependents.ContainsKey(nodeName) && dependents[nodeName].Count > 0;
+    }
 
     /// <summary>
     /// Reports whether the given node has dependees (i.e., depends on one or more other nodes).
@@ -211,18 +211,14 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName. </param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
-        // if statement to check if the node has dependents that way we can avoid clearing a non existent hashset
-        if (HasDependents(nodeName))
+        foreach (string oldDependent in GetDependents(nodeName).ToList())
         {
-            dependents[nodeName].Clear();
-            foreach (string dependent in newDependents)
-            {
-                dependents[nodeName].Add(dependent);
-            }
+            RemoveDependency(nodeName, oldDependent);
         }
-        else
+
+        foreach (string dependent in newDependents)
         {
-            dependents[nodeName] = new HashSet<string>(newDependents);
+            AddDependency(nodeName, dependent);
         }
     }
 

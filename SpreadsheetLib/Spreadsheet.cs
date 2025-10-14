@@ -160,17 +160,18 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, double number)
     {
+        string cellName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
         }
+        else
+        {
+            cells[cellName] = new Cell(cellName, number);
+            dependencies.ReplaceDependees(cellName, new HashSet<string>());
+        }
 
-        string upperName = name.ToUpperInvariant();
-        cells[upperName] = new Cell(upperName, number);
-        dependencies.ReplaceDependees(upperName, Array.Empty<string>());
-
-        var affected = GetCellsToRecalculate(upperName);
-        return affected is IList<string> list ? list : affected.ToList();
+        return GetCellsToRecalculate(cellName).ToList();
     }
 
     /// <summary>
@@ -187,7 +188,7 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
-        string upperName = name.ToUpper();
+        string cellName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
@@ -196,14 +197,15 @@ public class Spreadsheet
         // if string is empty we remove the cell from the dictionary and its dependencies
         else if (text == string.Empty)
         {
-            cells.Remove(upperName);
-            dependencies.ReplaceDependees(upperName, Array.Empty<string>());
-            return GetCellsToRecalculate(upperName).ToList();
+            cells.Remove(cellName);
+        }
+        else
+        {
+            cells[cellName] = new Cell(cellName, text);
+            dependencies.ReplaceDependees(cellName, new HashSet<string>());
         }
 
-        cells[upperName] = new Cell(upperName, text);
-        dependencies.ReplaceDependees(upperName, Array.Empty<string>());
-        return GetCellsToRecalculate(upperName).ToList();
+        return GetCellsToRecalculate(cellName).ToList();
     }
 
     /// <summary>
@@ -242,28 +244,28 @@ public class Spreadsheet
 
         HashSet<string> oldDependees = dependencies.GetDependees(cellName).ToHashSet();
 
-        try
-        {
-            cells[cellName] = new Cell(cellName, formula);
-            var newVars = formula.GetVariables();
-            dependencies.ReplaceDependees(cellName, newVars);
-            return GetCellsToRecalculate(cellName).ToList();
-        }
-        catch (CircularException)
-        {
-            // if the old cell is empty wer remove it from the dictionary
-            if (oldContent.Equals(string.Empty))
+            try
             {
-                cells.Remove(cellName);
+                cells[cellName] = new Cell(cellName, formula);
+                dependencies.ReplaceDependees(cellName, formula.GetVariables());
+                return GetCellsToRecalculate(cellName).ToList();
             }
-            else
+            catch (CircularException)
             {
-                // if the cell was not empty we restore its old content
-                cells[cellName] = new Cell(cellName, oldContent);
-                dependencies.ReplaceDependees(cellName, oldDependees);
-            }
+                // if the old cell is empty wer remove it from the dictionary
+                if (oldContent.Equals(string.Empty))
+                {
+                    cells.Remove(cellName);
+                }
+                else
+                {
+                    // if the cell was not empty we restore its old content
+                    cells[cellName] = new Cell(cellName, oldContent);
+                }
 
-            throw;
+                dependencies.ReplaceDependees(cellName, oldDependees);
+                throw;
+            }
         }
     }
 
