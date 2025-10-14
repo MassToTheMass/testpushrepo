@@ -244,28 +244,27 @@ public class Spreadsheet
 
         HashSet<string> oldDependees = dependencies.GetDependees(cellName).ToHashSet();
 
-            try
+        try
+        {
+            cells[cellName] = new Cell(cellName, formula);
+            dependencies.ReplaceDependees(cellName, formula.GetVariables());
+            return GetCellsToRecalculate(cellName).ToList();
+        }
+        catch (CircularException)
+        {
+            // if the old cell is empty wer remove it from the dictionary
+            if (oldContent.Equals(string.Empty))
             {
-                cells[cellName] = new Cell(cellName, formula);
-                dependencies.ReplaceDependees(cellName, formula.GetVariables());
-                return GetCellsToRecalculate(cellName).ToList();
+                cells.Remove(cellName);
             }
-            catch (CircularException)
+            else
             {
-                // if the old cell is empty wer remove it from the dictionary
-                if (oldContent.Equals(string.Empty))
-                {
-                    cells.Remove(cellName);
-                }
-                else
-                {
-                    // if the cell was not empty we restore its old content
-                    cells[cellName] = new Cell(cellName, oldContent);
-                }
+                // if the cell was not empty we restore its old content
+                cells[cellName] = new Cell(cellName, oldContent);
+            }
 
-                dependencies.ReplaceDependees(cellName, oldDependees);
-                throw;
-            }
+            dependencies.ReplaceDependees(cellName, oldDependees);
+            throw;
         }
     }
 
