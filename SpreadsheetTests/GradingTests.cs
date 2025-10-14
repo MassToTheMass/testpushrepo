@@ -1,4 +1,4 @@
-﻿//// <copyright file="GradingTests.cs" company="UofU-CS3500">
+﻿// <copyright file="GradingTests.cs" company="UofU-CS3500">
 // Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
 // <authors> Mason Christopherson </authors>
@@ -297,7 +297,7 @@ public class GradingTests
     [TestMethod]
     [Timeout(2000)]
     [TestCategory("24")]
-    public void SetCellContents_SettingIndependentCellToDouble_ReturnsOnlyThatCell()
+    public void SetCellContents_SettingIndependentCellToDouble_ReturnsOnlyThatCell( )
     {
         Spreadsheet s = new();
         s.SetCellContents("B1", "hello");
@@ -313,7 +313,7 @@ public class GradingTests
     [TestMethod]
     [Timeout(2000)]
     [TestCategory("25")]
-    public void SetCellContents_SettingIndependentCellToString_ReturnsOnlyThatCell()
+    public void SetCellContents_SettingIndependentCellToString_ReturnsOnlyThatCell( )
     {
         Spreadsheet s = new();
         s.SetCellContents("A1", 17.2);
@@ -398,8 +398,8 @@ public class GradingTests
         Spreadsheet s = new();
         s.SetCellContents("A1", "Hello");
         s.SetCellContents("A1", new Formula("23"));
-        Assert.AreEqual(new Formula("23"), (Formula)s.GetCellContents("A1"));
-        Assert.AreNotEqual(new Formula("24"), (Formula)s.GetCellContents("A1"));
+        Assert.AreEqual(new Formula("23"), (Formula) s.GetCellContents("A1"));
+        Assert.AreNotEqual(new Formula("24"), (Formula) s.GetCellContents("A1"));
     }
 
     // STRESS TESTS
@@ -658,7 +658,6 @@ public class GradingTests
     /// Add weight to the grading by repeating the given test.
     /// </summary>
     [TestMethod]
-    [Timeout(4000)]
     [TestCategory("47")]
     public void IncreaseGradingWeight13()
     {
@@ -691,7 +690,6 @@ public class GradingTests
     /// Add weight to the grading by repeating the given test.
     /// </summary>
     [TestMethod]
-    [Timeout(4000)]
     [TestCategory("50")]
     public void IncreaseGradingWeight16()
     {

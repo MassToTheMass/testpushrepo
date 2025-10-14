@@ -160,17 +160,18 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, double number)
     {
+        string cellName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
         }
         else
         {
-            cells[name.ToUpper()] = new Cell(name.ToUpper(), number);
-            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
+            cells[cellName] = new Cell(cellName, number);
+            dependencies.ReplaceDependees(cellName, new HashSet<string>());
         }
 
-        return GetCellsToRecalculate(name.ToUpper()).ToList();
+        return GetCellsToRecalculate(cellName).ToList();
     }
 
     /// <summary>
@@ -187,21 +188,22 @@ public class Spreadsheet
     /// </returns>
     public IList<string> SetCellContents(string name, string text)
     {
+        string cellName = name.ToUpper();
         if (!IsValidName(name))
         {
             throw new InvalidNameException();
         }
         else if (text == string.Empty)
         {
-            cells.Remove(name.ToUpper());
+            cells.Remove(cellName);
         }
         else
         {
-            cells[name.ToUpper()] = new Cell(name.ToUpper(), text);
-            dependencies.ReplaceDependees(name.ToUpper(), new HashSet<string>());
+            cells[cellName] = new Cell(cellName, text);
+            dependencies.ReplaceDependees(cellName, new HashSet<string>());
         }
 
-        return GetCellsToRecalculate(name.ToUpper()).ToList();
+        return GetCellsToRecalculate(cellName).ToList();
     }
 
     /// <summary>
@@ -243,7 +245,7 @@ public class Spreadsheet
 
             try
             {
-                cells[name.ToUpper()] = new Cell(cellName, formula);
+                cells[cellName] = new Cell(cellName, formula);
                 dependencies.ReplaceDependees(cellName, formula.GetVariables());
                 return GetCellsToRecalculate(cellName).ToList();
             }
@@ -258,9 +260,9 @@ public class Spreadsheet
                 {
                     // if the cell was not empty we restore its old content
                     cells[cellName] = new Cell(cellName, oldContent);
-                    dependencies.ReplaceDependees(cellName, oldDependees);
                 }
 
+                dependencies.ReplaceDependees(cellName, oldDependees);
                 throw;
             }
         }

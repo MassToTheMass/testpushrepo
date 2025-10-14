@@ -60,6 +60,13 @@ public class DependencyGraph
     private Dictionary<string, HashSet<string>> dependents = new();
 
     /// <summary>
+    ///  <para>
+    ///   Create a dictionary to hold the dependees where the key is the node and the value is a hashset of dependees.
+    ///  </para>
+    /// </summary>
+    private Dictionary<string, HashSet<string>> dependees = new();
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="DependencyGraph"/> class.
     /// The initial DependencyGraph is empty.
     /// </summary>
@@ -90,9 +97,9 @@ public class DependencyGraph
     /// <param name="nodeName"> The name of the node.</param>
     /// <returns> true if the node has dependents. </returns>
     public bool HasDependents(string nodeName)
-        {
-            return dependents.ContainsKey(nodeName) && dependents[nodeName].Count > 0;
-        }
+    {
+        return dependents.ContainsKey(nodeName) && dependents[nodeName].Count > 0;
+    }
 
     /// <summary>
     /// Reports whether the given node has dependees (i.e., depends on one or more other nodes).
@@ -101,15 +108,7 @@ public class DependencyGraph
     /// <param name="nodeName">The name of the node.</param>
     public bool HasDependees(string nodeName)
     {
-        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
-        {
-            if (entry.Value.Contains(nodeName))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return dependees.ContainsKey(nodeName) && dependees[nodeName].Count > 0;
     }
 
     /// <summary>
@@ -140,16 +139,14 @@ public class DependencyGraph
     /// <returns> The dependees of nodeName. </returns>
     public IEnumerable<string> GetDependees(string nodeName)
     {
-        HashSet<string> dependees = new();
-        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+        if (dependees.ContainsKey(nodeName))
         {
-            if (entry.Value.Contains(nodeName))
-            {
-                dependees.Add(entry.Key);
-            }
+            return new HashSet<string>(dependees[nodeName]);
         }
-
-        return dependees;
+        else
+        {
+            return new HashSet<string>();
+        }
     }
 
     /// <summary>
@@ -166,12 +163,16 @@ public class DependencyGraph
     {
         if (!dependents.ContainsKey(dependee))
         {
-            dependents.Add(dependee, new HashSet<string>() { dependent });
+            dependents[dependee] = new HashSet<string>();
         }
-        else
+
+        dependents[dependee].Add(dependent);
+        if (!dependees.ContainsKey(dependent))
         {
-            dependents[dependee].Add(dependent);
+            dependees[dependent] = new HashSet<string>();
         }
+
+        dependees[dependent].Add(dependee);
     }
 
     /// <summary>
@@ -182,12 +183,25 @@ public class DependencyGraph
     /// <param name="dependee"> The name of the node that must be evaluated first.</param>
     /// <param name="dependent"> The name of the node that cannot be evaluated until the other node has been. </param>
     public void RemoveDependency(string dependee, string dependent)
+    {
+        if (dependents.ContainsKey(dependee))
         {
-            if (dependents.ContainsKey(dependee))
+            dependents[dependee].Remove(dependent);
+            if (dependents[dependee].Count == 0)
             {
-                dependents[dependee].Remove(dependent);
+                dependents.Remove(dependee);
             }
         }
+
+        if (dependees.ContainsKey(dependent))
+        {
+            dependees[dependent].Remove(dependee);
+            if (dependees[dependent].Count == 0)
+            {
+                dependees.Remove(dependent);
+            }
+        }
+    }
 
     /// <summary>
     /// Removes all existing ordered pairs of the form (nodeName, *). Then, for each
@@ -197,18 +211,14 @@ public class DependencyGraph
     /// <param name="newDependents"> The new dependents for nodeName. </param>
     public void ReplaceDependents(string nodeName, IEnumerable<string> newDependents)
     {
-        // if statement to check if the node has dependents that way we can avoid clearing a non existent hashset
-        if (HasDependents(nodeName))
+        foreach (string oldDependent in GetDependents(nodeName).ToList())
         {
-            dependents[nodeName].Clear();
-            foreach (string dependent in newDependents)
-            {
-                dependents[nodeName].Add(dependent);
-            }
+            RemoveDependency(nodeName, oldDependent);
         }
-        else
+
+        foreach (string dependent in newDependents)
         {
-            dependents[nodeName] = new HashSet<string>(newDependents);
+            AddDependency(nodeName, dependent);
         }
     }
 
@@ -222,9 +232,9 @@ public class DependencyGraph
     /// <param name="newDependees"> The new dependees for nodeName. Could be empty.</param>
     public void ReplaceDependees(string nodeName, IEnumerable<string> newDependees)
     {
-        foreach (KeyValuePair<string, HashSet<string>> entry in dependents)
+        foreach (string oldDependee in GetDependees(nodeName).ToList())
         {
-            RemoveDependency(entry.Key, nodeName);
+            RemoveDependency(oldDependee, nodeName);
         }
 
         foreach (string dependee in newDependees)
