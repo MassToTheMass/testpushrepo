@@ -80,13 +80,6 @@ public class Spreadsheet
     public bool Changed = false;
 
     /// <summary>
-    ///  <para>
-    ///   This is the dictionary that contains all of the cells in the spreadsheet. It maps their name to the cell object.
-    ///  </para>
-    /// </summary>
-    private readonly Dictionary<string, Cell> cells = [];
-
-    /// <summary>
     ///  This is the regex that checks if a cell name is valid.
     /// </summary>
     private readonly Regex validNameRegex = new(@"^[a-zA-Z]+[0-9]+$");
@@ -97,6 +90,13 @@ public class Spreadsheet
     ///  </para>
     /// </summary>
     private readonly CS3500.DependencyGraph.DependencyGraph dependencies = new();
+
+    /// <summary>
+    ///  <para>
+    ///   This is the dictionary that contains all of the cells in the spreadsheet. It maps their name to the cell object.
+    ///  </para>
+    /// </summary>
+    private Dictionary<string, Cell> cells = [];
 
     /// <summary>
     ///  Stores the name of the spreadsheet. Updated in the constructor of spreadsheet.
@@ -266,15 +266,7 @@ public class Spreadsheet
         // use the builtin System.Text.Json serialization functionality.
         try
         {
-            // reconstruct the dictionary to be serialized
-            var stringFormCells = cells.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new { StringForm = kvp.Value.StringForm });
-
-            // embed the dictionary to get the "Cells" wrapper
-            Dictionary<string, object> dictionaryWrapper = new() { { "Cells", cells } };
-            string cellData = JsonSerializer.Serialize(cells);
-            File.WriteAllText(filename, cellData);
+            File.WriteAllText(filename, GetJsonString());
 
             // if we reach this point we were successful so we set changed to false
             Changed = false;
@@ -309,7 +301,28 @@ public class Spreadsheet
     public void Load(string filename)
     {
         // use the builtin System.Text.Json serialization functionality.
-        throw new NotImplementedException();
+
+        // store the old data in case loading fails
+        string oldData = GetJsonString();
+
+        // clear the current data
+        cells = [];
+
+        try
+        {
+            // get the new data from the file and populate the dictionary
+            string newData = File.ReadAllText(filename);
+            PopulateDictionaryFromJsonString(newData);
+
+            Changed = false;
+        }
+        catch
+        {
+            // if something went wrong we restore the old data
+            // and throw a SpreadsheetReadWriteException
+            cells = JsonSerializer.Deserialize<Dictionary<string, Cell>>(oldData) ?? [];
+            throw new SpreadsheetReadWriteException("Failed to find or load file");
+        }
     }
 
     /// <summary>
@@ -393,7 +406,94 @@ public class Spreadsheet
     /// </exception>
     public IList<string> SetContentsOfCell(string cellName, string content)
     {
-        throw new NotImplementedException();
+        if (!IsValidName(name))
+        {
+            throw new InvalidNameException();
+        }
+        else if (double.TryParse(content, out double number))
+        {
+            // If the content parses as a double set the cell to that double
+            Changed = true;
+            return SetCellContents(cellName, number);
+        }
+        else if (content.Length > 0 && content[0] == '=')
+        {
+            // if the content starts with '=' we try to parse it as a formula
+            try
+            {
+                Formula formula = new Formula(content[1..]);
+                Changed = true;
+                return SetCellContents(cellName, formula);
+            }
+            catch
+            {
+                // FormulaFormatException is thrown past here
+                // CircularException is already reverted in SetCellContents and then is thrown past here
+                throw;
+            }
+        }
+        else
+        {
+            // otherwise we set the cell to the string
+            Changed = true;
+            return SetCellContents(cellName, content);
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function is a helper function used to convert the current spreadsheet into a json string that can be saved to a file.
+    ///  </para>
+    /// </summary>
+    /// <returns>A string with the json data of the current spreadsheet.</returns>
+    private string GetJsonString()
+    {
+        // reconstruct the dictionary to be serialized
+        var stringFormCells = cells.ToDictionary(
+            kvp => kvp.Key,
+            kvp => new { StringForm = kvp.Value.StringForm });
+
+        // embed the dictionary to get the "Cells" wrapper
+        Dictionary<string, object> dictionaryWrapper = new() { { "Cells", stringFormCells } };
+        return JsonSerializer.Serialize(dictionaryWrapper);
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This function populates the current spreadsheet with the data from the inputted json string.
+    ///  </para>
+    /// </summary>
+    private void PopulateDictionaryFromJsonString(string jsonString)
+    {
+        // deserialize the json string into a dictionary of cells
+        var deserialized = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Dictionary<string, string>>>>(jsonString);
+        if (deserialized == null || !deserialized.ContainsKey("Cells"))
+        {
+            throw new SpreadsheetReadWriteException("Bad JSON Format");
+        }
+
+        var cellData = deserialized["Cells"];
+        foreach (var kvp in cellData)
+        {
+            string cellName = kvp.Key;
+
+            // If there is no StringForm key we have bad data
+            if (!kvp.Value.ContainsKey("StringForm"))
+            {
+                throw new SpreadsheetReadWriteException("Bad JSON Format");
+            }
+
+            string stringForm = kvp.Value["StringForm"];
+            try
+            {
+                SetContentsOfCell(cellName, stringForm);
+            }
+            catch
+            {
+                // if any of these exceptions are thrown we have bad data in the json
+                throw new SpreadsheetReadWriteException("Bad JSON Format");
+            }
+        }
     }
 
     /// <summary>
@@ -426,15 +526,9 @@ public class Spreadsheet
     private IList<string> SetCellContents(string name, double number)
     {
         string cellName = name.ToUpper();
-        if (!IsValidName(name))
-        {
-            throw new InvalidNameException();
-        }
-        else
-        {
-            cells[cellName] = new Cell(cellName, number);
-            dependencies.ReplaceDependees(cellName, new HashSet<string>());
-        }
+
+        cells[cellName] = new Cell(cellName, number);
+        dependencies.ReplaceDependees(cellName, new HashSet<string>());
 
         return GetCellsToRecalculate(cellName).ToList();
     }
@@ -454,13 +548,9 @@ public class Spreadsheet
     private IList<string> SetCellContents(string name, string text)
     {
         string cellName = name.ToUpper();
-        if (!IsValidName(name))
-        {
-            throw new InvalidNameException();
-        }
 
         // if string is empty we remove the cell from the dictionary and its dependencies
-        else if (text == string.Empty)
+        if (text == string.Empty)
         {
             cells.Remove(cellName);
         }
@@ -496,10 +586,6 @@ public class Spreadsheet
     private IList<string> SetCellContents(string name, Formula formula)
     {
         string cellName = name.ToUpper();
-        if (!IsValidName(name))
-        {
-            throw new InvalidNameException();
-        }
 
         object oldContent = string.Empty;
         if (cells.ContainsKey(cellName))
