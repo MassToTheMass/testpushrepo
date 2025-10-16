@@ -8,6 +8,7 @@ using System;
 using System.ComponentModel;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using CS3500.DependencyGraph;
@@ -74,6 +75,11 @@ namespace CS3500.Spreadsheets;
 public class Spreadsheet
 {
     /// <summary>
+    ///  Used to store whether the spreadsheet has been changed since it was last saved or loaded.
+    /// </summary>
+    public bool Changed = false;
+
+    /// <summary>
     ///  <para>
     ///   This is the dictionary that contains all of the cells in the spreadsheet. It maps their name to the cell object.
     ///  </para>
@@ -96,13 +102,6 @@ public class Spreadsheet
     ///  Stores the name of the spreadsheet. Updated in the constructor of spreadsheet.
     /// </summary>
     private string name = "default";
-
-    // TODO: change this field to public when the time calls because apparenlty thats an error.
-
-    /// <summary>
-    ///  Used to store whether the spreadsheet has been changed since it was last saved or loaded.
-    /// </summary>
-    public bool Changed = false;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -198,7 +197,7 @@ public class Spreadsheet
         }
     }
 
-        /// <summary>
+    /// <summary>
     /// <para>
     /// Writes the contents of this spreadsheet to the named file using a JSON format.
     /// If the file already exists, overwrite it.
@@ -265,7 +264,31 @@ public class Spreadsheet
     public void Save(string filename)
     {
         // use the builtin System.Text.Json serialization functionality.
-        throw new NotImplementedException();
+        try
+        {
+            // reconstruct the dictionary to be serialized
+            var stringFormCells = cells.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new { StringForm = kvp.Value.StringForm });
+
+            // embed the dictionary to get the "Cells" wrapper
+            Dictionary<string, object> dictionaryWrapper = new() { { "Cells", cells } };
+            string cellData = JsonSerializer.Serialize(cells);
+            File.WriteAllText(filename, cellData);
+
+            // if we reach this point we were successful so we set changed to false
+            Changed = false;
+        }
+        catch
+        {
+            // If some error happens during writing we delete the file if it was created
+            if (File.Exists(filename))
+            {
+                File.Delete(filename);
+            }
+
+            throw;
+        }
     }
 
     /// <summary>

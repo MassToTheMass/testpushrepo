@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CS3500.Formulas;
 
 namespace CS3500.Spreadsheets;
 
@@ -33,4 +34,36 @@ public class Cell(string name, object content)
     ///  </para>
     /// </summary>
     public object Content { get; set; } = content;
+
+    /// <summary>
+    ///  <para>
+    ///   Gets or sets the string form of the content of the cell regarless of it being a string, double, or Formula object.
+    ///   If the input content is null, the StringForm property will be set to an empty string.
+    ///  </para>
+    /// </summary>
+    /// <returns>the string form of the cell.</returns>
+    public string StringForm { get => GetStringForm(); set => StringForm = value; }
+
+    /// <summary>
+    ///  <para>
+    ///   Returns the appropriate string form of the content of the cell regarless of it being a string, double, or Formula object.
+    ///   Essentially a dispatcher for the type of string depending on thge input.
+    ///  </para>
+    /// </summary>
+    /// <returns>The appropriate string version.</returns>
+    private string GetStringForm()
+    {
+        if (Content is double d)
+        {
+            return d.ToString();
+        }
+        else if (Content is Formula f)
+        {
+            return "=" + f.ToString();
+        }
+        else
+        {
+            return Content?.ToString() ?? string.Empty;
+        }
+    }
 }
