@@ -26,8 +26,8 @@ public sealed class SpreadsheetTests
     public void GetNamesOfALlEmptyCells_RetrieveTwoCells_Valid()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", "5");
-        spreadsheet.SetCellContents("B1", "8");
+        spreadsheet.SetContentsOfCell("A1", "5");
+        spreadsheet.SetContentsOfCell("B1", "8");
         Assert.IsTrue(new HashSet<string> { "A1", "B1" }.SetEquals(spreadsheet.GetNamesOfAllNonemptyCells()));
     }
 
@@ -40,7 +40,7 @@ public sealed class SpreadsheetTests
     public void GetCellContents_RetrieveFiveDouble_Valid()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", 5.0);
+        spreadsheet.SetContentsOfCell("A1", "5.0");
         Assert.AreEqual(5.0, spreadsheet.GetCellContents("A1"));
     }
 
@@ -53,7 +53,7 @@ public sealed class SpreadsheetTests
     public void GetCellContents_RetrieveFourString_Valid()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", "Four");
+        spreadsheet.SetContentsOfCell("A1", "Four");
         Assert.AreEqual("Four", spreadsheet.GetCellContents("A1"));
     }
 
@@ -66,7 +66,7 @@ public sealed class SpreadsheetTests
     public void GetCellContents_RetrieveFormula_Valid()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", new Formula("3+A2"));
+        spreadsheet.SetContentsOfCell("A1", "=3+A2");
         Assert.AreEqual(new Formula("3+A2"), spreadsheet.GetCellContents("A1"));
     }
 
@@ -91,7 +91,7 @@ public sealed class SpreadsheetTests
     public void GetNamesOfAllNonemptyCells_CellSetToEmptyString_NotIncluded()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", string.Empty);
+        spreadsheet.SetContentsOfCell("A1", string.Empty);
         Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
 
@@ -104,8 +104,8 @@ public sealed class SpreadsheetTests
     public void GetNamesOfAllNonemptyCells_CellOverwrittenWithEmpty_RemovedFromSet()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", "5");
-        spreadsheet.SetCellContents("A1", string.Empty);
+        spreadsheet.SetContentsOfCell("A1", "5");
+        spreadsheet.SetContentsOfCell("A1", string.Empty);
         Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
 
@@ -118,7 +118,7 @@ public sealed class SpreadsheetTests
     public void GetNamesOfAllNonemptyCells_CaseSensitivity_OnlyOneCellAdded()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("a1", "5");
+        spreadsheet.SetContentsOfCell("a1", "5");
         Assert.IsTrue(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
     }
 
@@ -131,7 +131,7 @@ public sealed class SpreadsheetTests
     public void GetCellContents_FormulaRefersToEmptyCell_FormulaStillStored()
     {
         Spreadsheet spreadsheet = new();
-        spreadsheet.SetCellContents("A1", new Formula("B1+5"));
+        spreadsheet.SetContentsOfCell("A1", "=B1+5");
         Assert.IsTrue(spreadsheet.GetNamesOfAllNonemptyCells().Contains("A1"));
         Assert.AreEqual(new Formula("B1+5"), spreadsheet.GetCellContents("A1"));
     }
@@ -142,10 +142,10 @@ public sealed class SpreadsheetTests
     ///  </para>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_CellDependesOnItself_CircularException()
+    public void SetContentsOfCell_CellDependesOnItself_CircularException()
     {
         Spreadsheet spreadsheet = new();
-        Assert.ThrowsExactly<CircularException>( () => spreadsheet.SetCellContents("AB23", new Formula("4 / 3 + AB23")));
+        Assert.ThrowsExactly<CircularException>( () => spreadsheet.SetContentsOfCell("AB23", "=4 / 3 + AB23"));
     }
 
     /// <summary>
@@ -178,10 +178,10 @@ public sealed class SpreadsheetTests
     ///  </para>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_SetDoubleInInvalidCell_ThrowsException()
+    public void SetContentsOfCell_SetDoubleInInvalidCell_ThrowsException()
     {
         Spreadsheet spreadsheet = new();
-        Assert.ThrowsExactly<InvalidNameException>( () => spreadsheet.SetCellContents("1A", 5.0));
+        Assert.ThrowsExactly<InvalidNameException>( () => spreadsheet.SetContentsOfCell("1A", "5.0"));
     }
 
     /// <summary>
@@ -190,10 +190,10 @@ public sealed class SpreadsheetTests
     ///  </para>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_SetStringInInvalidCell_ThrowsException()
+    public void SetContentsOfCell_SetStringInInvalidCell_ThrowsException()
     {
         Spreadsheet spreadsheet = new();
-        Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetCellContents("1A", "I like cells"));
+        Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetContentsOfCell("1A", "I like cells"));
     }
 
     /// <summary>
@@ -202,10 +202,10 @@ public sealed class SpreadsheetTests
     ///  </para>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_SetFormulaInInvalidCell_ThrowsException()
+    public void SetContentsOfCell_SetFormulaInInvalidCell_ThrowsException()
     {
         Spreadsheet spreadsheet = new();
-        Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetCellContents("23", new Formula("5+3+z1")));
+        Assert.ThrowsExactly<InvalidNameException>(() => spreadsheet.SetContentsOfCell("23", "=5+3+z1"));
     }
 
     /// <summary>
@@ -217,24 +217,24 @@ public sealed class SpreadsheetTests
     ///  </remakrs>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_LargeDependencyGraph_RecalculatesCorrectly()
+    public void SetContentsOfCell_LargeDependencyGraph_RecalculatesCorrectly()
     {
         Spreadsheet spreadsheet = new();
 
         // creates cells A1 through A20 where each cell depends on the previous one
-        spreadsheet.SetCellContents("A1", 1.0);
+        spreadsheet.SetContentsOfCell("A1", "1.0");
         for (int i = 2; i <= 20; i++)
         {
-            spreadsheet.SetCellContents($"A{i}", new Formula($"A{i - 1} + 1"));
+            spreadsheet.SetContentsOfCell($"A{i}", $"=A{i - 1} + 1");
         }
 
         // Add some more dependencies that are dependent on some of the original 20
-        spreadsheet.SetCellContents("B1", new Formula("A10 * 2"));
-        spreadsheet.SetCellContents("B2", new Formula("A15 + B1"));
-        spreadsheet.SetCellContents("C1", new Formula("B2 - A5"));
+        spreadsheet.SetContentsOfCell("B1", "=A10 * 2");
+        spreadsheet.SetContentsOfCell("B2", "=A15 + B1");
+        spreadsheet.SetContentsOfCell("C1", "=B2 - A5");
 
         // change A1 to force recalculation of everything downstream
-        var changed = spreadsheet.SetCellContents("A1", 100.0);
+        var changed = spreadsheet.SetContentsOfCell("A1", "100.0");
 
         // create our expected result of the change graph
         // the changes include A1 through A20, B1, B2, and C1
@@ -251,7 +251,7 @@ public sealed class SpreadsheetTests
         CollectionAssert.AreEquivalent(expected.ToList(), changed.ToList());
 
         // overwrite B1 to remove its dependencies on A10 and everything beyond
-        changed = spreadsheet.SetCellContents("B1", 999.0);
+        changed = spreadsheet.SetContentsOfCell("B1", "999.0");
 
         // now the only things that depend on B1 are B2 and C1 so the change graph should be smaller
         expected = new HashSet<string> { "B1", "B2", "C1" };
@@ -259,10 +259,10 @@ public sealed class SpreadsheetTests
         CollectionAssert.AreEquivalent(expected.ToList(), changed.ToList());
 
         // Add some more dependencies
-        spreadsheet.SetCellContents("D1", new Formula("C1 + A20"));
-        spreadsheet.SetCellContents("E1", new Formula("D1 + B2"));
+        spreadsheet.SetContentsOfCell("D1", "=C1 + A20");
+        spreadsheet.SetContentsOfCell("E1", "=D1 + B2");
 
-        changed = spreadsheet.SetCellContents("A20", 777.0);
+        changed = spreadsheet.SetContentsOfCell("A20", "777.0");
 
         expected = new HashSet<string> { "A20", "D1", "E1" };
 
@@ -275,18 +275,18 @@ public sealed class SpreadsheetTests
     ///  </para>
     /// </summary>
     [TestMethod]
-    public void SetCellContents_CircularDependency_DoesNotCorruptState()
+    public void SetContentsOfCell_CircularDependency_DoesNotCorruptState()
     {
         Spreadsheet spreadsheet = new();
 
         // start the spreadsheet with valid data
-        spreadsheet.SetCellContents("A1", "5");
-        spreadsheet.SetCellContents("B1", new Formula("A1 + 2"));
+        spreadsheet.SetContentsOfCell("A1", "5");
+        spreadsheet.SetContentsOfCell("B1", "=A1 + 2");
 
         // create a circular dependency
         try
         {
-            spreadsheet.SetCellContents("A1", new Formula("B1 + 3"));
+            spreadsheet.SetContentsOfCell("A1", "=B1 + 3");
             Assert.Fail("Expected CircularException was not thrown.");
         }
         catch (CircularException)
@@ -297,5 +297,206 @@ public sealed class SpreadsheetTests
         // verify the old data is the same
         var contents = spreadsheet.GetCellContents("A1");
         Assert.AreEqual("5", contents, "Spreadsheet did not roll back after CircularException.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This method saves a file to make sure the Save method is working. It avoids using the load method and just checks if a file exists.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Save_SaveBlankSpreadsheet_FileCreated()
+    {
+        Spreadsheet spreadsheet = new();
+        string filePath = "my_spreadsheet.json";
+        try
+        {
+            spreadsheet.Save(filePath);
+            Assert.IsTrue(File.Exists(filePath), "File was not created.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This method saves a file then loads it to make sure the load funciton is working properly.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Load_LoadBlankSpreadsheet_FileCreated()
+    {
+        Spreadsheet spreadsheet = new();
+        string filePath = "my_spreadsheet.json";
+        try
+        {
+            spreadsheet.Save(filePath);
+            Spreadsheet loadedSpreadsheet = new();
+
+            loadedSpreadsheet.Load(filePath);
+            Assert.IsFalse(spreadsheet.GetNamesOfAllNonemptyCells().Any(), "Spreadsheet should remain empty after saving and loading.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This method saves some data then loads it to make sure the load funciton is properly populating the spreadsheet.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Load_LoadSpreadsheetWithData_FileCreatedAndDataIntact()
+    {
+        Spreadsheet spreadsheet = new();
+        string filePath = "my_spreadsheet.json";
+        try
+        {
+            spreadsheet.SetContentsOfCell("A1", "5");
+            spreadsheet.SetContentsOfCell("B1", "=A1 + 2");
+            spreadsheet.SetContentsOfCell("C1", "Hello, World!");
+
+            spreadsheet.Save(filePath);
+
+            Spreadsheet loadedSpreadsheet = new();
+            loadedSpreadsheet.Load(filePath);
+
+            // verify the data is the same
+            Assert.AreEqual("5", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
+            Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 did not match after loading.");
+            Assert.AreEqual("Hello, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not match after loading.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   This test checks to make sure that getting a cell value returns the appropriate value and not just the contents.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void GetCellValue_GetFormulaValue_ReturnsCorrectValue()
+    {
+        Spreadsheet spreadsheet = new();
+        spreadsheet.SetContentsOfCell("A1", "5.0");
+        spreadsheet.SetContentsOfCell("B1", "=A1 + 3");
+        var value = spreadsheet.GetCellValue("B1");
+        Assert.AreEqual(8.0, value, "Formula in B1 did not evaluate to the correct value.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that getting a cell value that refers to an empty cell returns string.Empty.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void GetCellValue_FormulaRefersToEmptyCell_ReturnsStringEmpty()
+    {
+        Spreadsheet spreadsheet = new();
+        spreadsheet.SetContentsOfCell("A1", "=B1 + 3");
+        var value = spreadsheet.GetCellValue("A1");
+        Assert.AreEqual(value, string.Empty, "Expected FormulaError when formula refers to empty cell.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that getting the value of a cell with a string returns the string.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void GetCellValue_CellWithString_ReturnsString()
+    {
+        Spreadsheet spreadsheet = new();
+        spreadsheet.SetContentsOfCell("A1", "Hello, World!");
+        var value = spreadsheet.GetCellValue("A1");
+        Assert.AreEqual("Hello, World!", value, "Cell value did not match the string content.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that getting the value of a cell with a double returns the double.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void GetCellValue_CellWithDouble_ReturnsDouble()
+    {
+        Spreadsheet spreadsheet = new();
+        spreadsheet.SetContentsOfCell("A1", "42.0");
+        var value = spreadsheet.GetCellValue("A1");
+        Assert.AreEqual(42.0, value, "Cell value did not match the double content.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that Indexing a cell properly returns the value of the cell.
+    ///  </para>
+    /// </summary>
+    public void Indexer_GetCellValue_ReturnsCorrectValue()
+    {
+        Spreadsheet spreadsheet = new();
+        spreadsheet.SetContentsOfCell("A1", "10");
+        var value = spreadsheet["A1"];
+        Assert.AreEqual(10.0, value, "Indexer did not return the correct cell value.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that after saving and then loading a spreadsheet that the data is intact and the spreadsheet functions as expected.
+    ///   This will use the GetCellContents and SetContentsOfCell methods to verify functionality.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Load_LoadSpreadsheetAndUseMethods_DataIntactAndFunctional()
+    {
+        Spreadsheet spreadsheet = new();
+        string filePath = "my_spreadsheet.json";
+        try
+        {
+            spreadsheet.SetContentsOfCell("A1", "5");
+            spreadsheet.SetContentsOfCell("B1", "=A1 + 2");
+            spreadsheet.SetContentsOfCell("C1", "Hello, World!");
+
+            spreadsheet.Save(filePath);
+
+            Spreadsheet loadedSpreadsheet = new();
+            loadedSpreadsheet.Load(filePath);
+
+            Assert.AreEqual("5", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
+            Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 did not match after loading.");
+            Assert.AreEqual("Hello, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not match after loading.");
+
+            loadedSpreadsheet.SetContentsOfCell("A1", "10");
+            loadedSpreadsheet.SetContentsOfCell("C1", "Goodbye, World!");
+
+            Assert.AreEqual("10", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not update correctly.");
+            Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 formula should remain unchanged.");
+            Assert.AreEqual("Goodbye, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not update correctly.");
+
+            var b1Value = loadedSpreadsheet.GetCellValue("B1");
+            Assert.AreEqual(12.0, b1Value, "Cell B1 did not evaluate to the correct value after A1 was updated.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
     }
 }
