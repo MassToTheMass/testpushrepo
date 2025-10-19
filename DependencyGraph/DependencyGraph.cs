@@ -242,4 +242,15 @@ public class DependencyGraph
             AddDependency(dependee, nodeName);
         }
     }
+
+    /// <summary>
+    ///  clears all the dependencies in the dependency graph.
+    /// </summary>
+    public void Clear()
+    {
+        foreach (string key in dependents.Keys.ToList())
+        {
+            dependents[key].Clear();
+        }
+    }
 }

@@ -275,4 +275,20 @@ public sealed class DependencyGraphTests
             HashSet<string>(dg.GetDependees(letters[i]))));
         }
     }
+
+    /// <summary>
+    ///  <para>
+    ///   This makes sure that clearing the dependency grpah works as expected.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Clear_CheckSizeAfterClear_Zero()
+    {
+        DependencyGraph dg = new();
+        dg.AddDependency("A1", "B2");
+        dg.AddDependency("A1", "C3");
+        dg.AddDependency("B2", "C3");
+        dg.Clear();
+        Assert.IsTrue(dg.Size == 0);
+    }
 }

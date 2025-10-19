@@ -46,6 +46,13 @@ public class Cell(string name, object content)
 
     /// <summary>
     ///  <para>
+    ///   Gets or sets the Value property of the cell.
+    ///  </para>
+    /// </summary>
+    public object Value { get; set; } = string.Empty;
+
+    /// <summary>
+    ///  <para>
     ///   Returns the appropriate string form of the content of the cell regarless of it being a string, double, or Formula object.
     ///   Essentially a dispatcher for the type of string depending on thge input.
     ///  </para>
@@ -63,7 +70,7 @@ public class Cell(string name, object content)
         }
         else
         {
-            return Content?.ToString() ?? string.Empty;
+            return (string)Content;
         }
     }
 }

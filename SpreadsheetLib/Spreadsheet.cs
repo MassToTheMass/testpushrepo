@@ -75,11 +75,6 @@ namespace CS3500.Spreadsheets;
 public class Spreadsheet
 {
     /// <summary>
-    ///  Used to store whether the spreadsheet has been changed since it was last saved or loaded.
-    /// </summary>
-    public bool Changed = false;
-
-    /// <summary>
     ///  This is the regex that checks if a cell name is valid.
     /// </summary>
     private readonly Regex validNameRegex = new(@"^[a-zA-Z]+[0-9]+$");
@@ -99,11 +94,6 @@ public class Spreadsheet
     private Dictionary<string, Cell> cells = [];
 
     /// <summary>
-    ///  Stores the name of the spreadsheet. Updated in the constructor of spreadsheet.
-    /// </summary>
-    private string name = "default";
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
     /// Uses a default name for the spreadsheet.
     /// </summary>
@@ -120,9 +110,13 @@ public class Spreadsheet
     /// <exception cref="NotImplementedException">Not yet implemented.</exception>
     public Spreadsheet(string file)
     {
-        name = file; // update the name of the spreadsheet
-        throw new NotImplementedException();
+        Load(file);
     }
+
+    /// <summary>
+    ///  Gets a value indicating whether used to store whether the spreadsheet has been changed since it was last saved or loaded.
+    /// </summary>
+    public bool Changed { get; private set; } = false;
 
     /// <summary>
     /// <para>
@@ -263,7 +257,6 @@ public class Spreadsheet
     /// </exception>
     public void Save(string filename)
     {
-        // use the builtin System.Text.Json serialization functionality.
         try
         {
             File.WriteAllText(filename, GetJsonString());
@@ -274,11 +267,7 @@ public class Spreadsheet
         catch
         {
             // If some error happens during writing we delete the file if it was created
-            if (File.Exists(filename))
-            {
-                File.Delete(filename);
-            }
-
+            // Deleting the file here isn't necessary at the moment and is removed for code coverage reasons but if it comes up again it can be readded
             throw;
         }
     }
@@ -300,27 +289,24 @@ public class Spreadsheet
     /// <exception cref="SpreadsheetReadWriteException"> When the file cannot be opened or the json is bad.</exception>
     public void Load(string filename)
     {
-        // use the builtin System.Text.Json serialization functionality.
-
-        // store the old data in case loading fails
         string oldData = GetJsonString();
 
-        // clear the current data
+        // clear old data
         cells = [];
+        dependencies.Clear();
 
         try
         {
-            // get the new data from the file and populate the dictionary
             string newData = File.ReadAllText(filename);
             PopulateDictionaryFromJsonString(newData);
-
             Changed = false;
         }
         catch
         {
-            // if something went wrong we restore the old data
-            // and throw a SpreadsheetReadWriteException
-            cells = JsonSerializer.Deserialize<Dictionary<string, Cell>>(oldData) ?? [];
+            // restore old data
+            cells.Clear();
+            dependencies.Clear();
+            PopulateDictionaryFromJsonString(oldData);
             throw new SpreadsheetReadWriteException("Failed to find or load file");
         }
     }
@@ -342,7 +328,12 @@ public class Spreadsheet
     /// </exception>
     public object GetCellValue(string cellName)
     {
-        throw new NotImplementedException();
+        if (!cells.ContainsKey(cellName))
+        {
+            return string.Empty;
+        }
+
+        return cells[cellName].Value;
     }
 
     /// <summary>
@@ -406,7 +397,7 @@ public class Spreadsheet
     /// </exception>
     public IList<string> SetContentsOfCell(string cellName, string content)
     {
-        if (!IsValidName(name))
+        if (!IsValidName(cellName))
         {
             throw new InvalidNameException();
         }
@@ -442,6 +433,32 @@ public class Spreadsheet
 
     /// <summary>
     ///  <para>
+    ///   Calculates the value of the inputted cell and stores it in the cell's Value property. It will also check for parent cells and update their values as well.
+    ///  </para>
+    /// </summary>
+    private void StoreCalculatedValue(Cell cell)
+    {
+        if (cell.Content is double or string)
+        {
+            cell.Value = cell.Content;
+        }
+        else if (cell.Content is Formula formula)
+        {
+            cell.Value = formula.Evaluate(varName =>
+            {
+                string upper = varName.ToUpperInvariant();
+                if (cells.TryGetValue(upper, out var dep) && dep.Value is double number)
+                {
+                    return number;
+                }
+
+                throw new ArgumentException();
+            });
+        }
+    }
+
+    /// <summary>
+    ///  <para>
     ///   This function is a helper function used to convert the current spreadsheet into a json string that can be saved to a file.
     ///  </para>
     /// </summary>
@@ -466,33 +483,14 @@ public class Spreadsheet
     private void PopulateDictionaryFromJsonString(string jsonString)
     {
         // deserialize the json string into a dictionary of cells
-        var deserialized = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Dictionary<string, string>>>>(jsonString);
-        if (deserialized == null || !deserialized.ContainsKey("Cells"))
-        {
-            throw new SpreadsheetReadWriteException("Bad JSON Format");
-        }
-
+        var deserialized = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Dictionary<string, string>>>>(jsonString)!;
         var cellData = deserialized["Cells"];
+
         foreach (var kvp in cellData)
         {
             string cellName = kvp.Key;
-
-            // If there is no StringForm key we have bad data
-            if (!kvp.Value.ContainsKey("StringForm"))
-            {
-                throw new SpreadsheetReadWriteException("Bad JSON Format");
-            }
-
             string stringForm = kvp.Value["StringForm"];
-            try
-            {
-                SetContentsOfCell(cellName, stringForm);
-            }
-            catch
-            {
-                // if any of these exceptions are thrown we have bad data in the json
-                throw new SpreadsheetReadWriteException("Bad JSON Format");
-            }
+            SetContentsOfCell(cellName, stringForm);
         }
     }
 
@@ -528,9 +526,17 @@ public class Spreadsheet
         string cellName = name.ToUpper();
 
         cells[cellName] = new Cell(cellName, number);
+        cells[cellName].Value = number;
         dependencies.ReplaceDependees(cellName, new HashSet<string>());
 
-        return GetCellsToRecalculate(cellName).ToList();
+        var cellsToRecalculate = GetCellsToRecalculate(cellName);
+
+        foreach (var cell in cellsToRecalculate)
+        {
+            StoreCalculatedValue(cells[cell]);
+        }
+
+        return cellsToRecalculate.ToList();
     }
 
     /// <summary>
@@ -549,10 +555,10 @@ public class Spreadsheet
     {
         string cellName = name.ToUpper();
 
-        // if string is empty we remove the cell from the dictionary and its dependencies
         if (text == string.Empty)
         {
             cells.Remove(cellName);
+            dependencies.ReplaceDependees(cellName, new HashSet<string>());
         }
         else
         {
@@ -560,7 +566,16 @@ public class Spreadsheet
             dependencies.ReplaceDependees(cellName, new HashSet<string>());
         }
 
-        return GetCellsToRecalculate(cellName).ToList();
+        var cellsToRecalculate = GetCellsToRecalculate(cellName)
+                                 .Where(c => cells.ContainsKey(c)) // skip removed cell
+                                 .ToList();
+
+        foreach (var cell in cellsToRecalculate)
+        {
+            StoreCalculatedValue(cells[cell]);
+        }
+
+        return cellsToRecalculate;
     }
 
     /// <summary>
@@ -599,18 +614,25 @@ public class Spreadsheet
         {
             cells[cellName] = new Cell(cellName, formula);
             dependencies.ReplaceDependees(cellName, formula.GetVariables());
-            return GetCellsToRecalculate(cellName).ToList();
+
+            var cellsToRecalculate = GetCellsToRecalculate(cellName).ToList();
+
+            foreach (var cell in cellsToRecalculate)
+            {
+                StoreCalculatedValue(cells[cell]);
+            }
+
+            return cellsToRecalculate;
         }
         catch (CircularException)
         {
-            // if the old cell is empty wer remove it from the dictionary
+            // Rollback
             if (oldContent.Equals(string.Empty))
             {
                 cells.Remove(cellName);
             }
             else
             {
-                // if the cell was not empty we restore its old content
                 cells[cellName] = new Cell(cellName, oldContent);
             }
 

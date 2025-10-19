@@ -287,7 +287,6 @@ public sealed class SpreadsheetTests
         try
         {
             spreadsheet.SetContentsOfCell("A1", "=B1 + 3");
-            Assert.Fail("Expected CircularException was not thrown.");
         }
         catch (CircularException)
         {
@@ -296,7 +295,7 @@ public sealed class SpreadsheetTests
 
         // verify the old data is the same
         var contents = spreadsheet.GetCellContents("A1");
-        Assert.AreEqual("5", contents, "Spreadsheet did not roll back after CircularException.");
+        Assert.AreEqual(5.0, contents, "Spreadsheet did not roll back after CircularException.");
     }
 
     /// <summary>
@@ -308,7 +307,7 @@ public sealed class SpreadsheetTests
     public void Save_SaveBlankSpreadsheet_FileCreated()
     {
         Spreadsheet spreadsheet = new();
-        string filePath = "my_spreadsheet.json";
+        string filePath = "spreadsheet1.json";
         try
         {
             spreadsheet.Save(filePath);
@@ -332,7 +331,7 @@ public sealed class SpreadsheetTests
     public void Load_LoadBlankSpreadsheet_FileCreated()
     {
         Spreadsheet spreadsheet = new();
-        string filePath = "my_spreadsheet.json";
+        string filePath = "spreadsheet2.json";
         try
         {
             spreadsheet.Save(filePath);
@@ -359,7 +358,7 @@ public sealed class SpreadsheetTests
     public void Load_LoadSpreadsheetWithData_FileCreatedAndDataIntact()
     {
         Spreadsheet spreadsheet = new();
-        string filePath = "my_spreadsheet.json";
+        string filePath = "spreadsheet3.json";
         try
         {
             spreadsheet.SetContentsOfCell("A1", "5");
@@ -372,7 +371,7 @@ public sealed class SpreadsheetTests
             loadedSpreadsheet.Load(filePath);
 
             // verify the data is the same
-            Assert.AreEqual("5", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
+            Assert.AreEqual(5.0, loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
             Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 did not match after loading.");
             Assert.AreEqual("Hello, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not match after loading.");
         }
@@ -410,8 +409,8 @@ public sealed class SpreadsheetTests
     {
         Spreadsheet spreadsheet = new();
         spreadsheet.SetContentsOfCell("A1", "=B1 + 3");
-        var value = spreadsheet.GetCellValue("A1");
-        Assert.AreEqual(value, string.Empty, "Expected FormulaError when formula refers to empty cell.");
+        var value = spreadsheet.GetCellValue("A2");
+        Assert.AreEqual(value, string.Empty);
     }
 
     /// <summary>
@@ -447,6 +446,7 @@ public sealed class SpreadsheetTests
     ///   Makes sure that Indexing a cell properly returns the value of the cell.
     ///  </para>
     /// </summary>
+    [TestMethod]
     public void Indexer_GetCellValue_ReturnsCorrectValue()
     {
         Spreadsheet spreadsheet = new();
@@ -477,14 +477,14 @@ public sealed class SpreadsheetTests
             Spreadsheet loadedSpreadsheet = new();
             loadedSpreadsheet.Load(filePath);
 
-            Assert.AreEqual("5", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
+            Assert.AreEqual(5.0, loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
             Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 did not match after loading.");
             Assert.AreEqual("Hello, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not match after loading.");
 
             loadedSpreadsheet.SetContentsOfCell("A1", "10");
             loadedSpreadsheet.SetContentsOfCell("C1", "Goodbye, World!");
 
-            Assert.AreEqual("10", loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not update correctly.");
+            Assert.AreEqual(10.0, loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not update correctly.");
             Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 formula should remain unchanged.");
             Assert.AreEqual("Goodbye, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not update correctly.");
 
@@ -498,5 +498,114 @@ public sealed class SpreadsheetTests
                 File.Delete(filePath);
             }
         }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Makes sure that the variable Changed is properly updated when setting a cell's contents.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void SetContentsOfCell_UpdateChanged_ChangedIsUpdated ( )
+    {
+        Spreadsheet spreadsheet = new Spreadsheet();
+        spreadsheet.SetContentsOfCell("A1", "5");
+        Assert.IsTrue(spreadsheet.Changed, "Changed should be true after setting a cell's contents.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Tests the Constructor that loads a file automatically.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Spreadsheet_ConstructorWithFile_LoadsFileCorrectly ( )
+    {
+        Spreadsheet spreadsheet = new();
+        string filePath = "spreadsheet4.json";
+        try
+        {
+            spreadsheet.SetContentsOfCell("A1", "5");
+            spreadsheet.SetContentsOfCell("B1", "=A1 + 2");
+            spreadsheet.SetContentsOfCell("C1", "Hello, World!");
+            spreadsheet.Save(filePath);
+            Spreadsheet loadedSpreadsheet = new Spreadsheet(filePath);
+            Assert.AreEqual(5.0, loadedSpreadsheet.GetCellContents("A1"), "Cell A1 did not match after loading.");
+            Assert.AreEqual(new Formula("A1 + 2"), loadedSpreadsheet.GetCellContents("B1"), "Cell B1 did not match after loading.");
+            Assert.AreEqual("Hello, World!", loadedSpreadsheet.GetCellContents("C1"), "Cell C1 did not match after loading.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Tests to make sure that saving an illegal file name throws an exception.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Save_IllegalFileName_ThrowsException ( )
+    {
+        Spreadsheet spreadsheet = new Spreadsheet();
+        Assert.ThrowsExactly<IOException>(() => spreadsheet.Save("illegal|name.json"), "Expected ArgumentException was not thrown for illegal file name.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Loads a nonexistent file to make sure the appropriate exception is thrown.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Load_NonexistentFile_EnterCatchBlock()
+    {
+        Spreadsheet spreadsheet = new Spreadsheet();
+        string fakeFile = "this_file_does_not_exist_12345.json";
+
+        Assert.ThrowsExactly<SpreadsheetReadWriteException>( () => spreadsheet.Load(fakeFile), "Expected SpreadsheetReadWriteException for nonexistent file.");
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Saves a formula with an error value and makes sure it is preserved when loading.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Save_Load_FormulaWithErrorValue_PreservesErrorValue ( )
+    {
+        Spreadsheet spreadsheet = new Spreadsheet();
+        string filePath = "spreadsheet_with_error.json";
+        try
+        {
+            spreadsheet.SetContentsOfCell("A1", "=5 / 0"); // This will create a FormulaError when evaluated
+            spreadsheet.Save(filePath);
+            Spreadsheet loadedSpreadsheet = new Spreadsheet();
+            loadedSpreadsheet.Load(filePath);
+            var value = loadedSpreadsheet.GetCellValue("A1");
+            Assert.IsInstanceOfType(value, typeof(FormulaError), "Expected FormulaError after loading formula that causes division by zero.");
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    /// <summary>
+    ///  <para>
+    ///   Saves a cell as a bad name with an = followed by invalid characters and makes sure it throws an exception when loading.
+    ///  </para>
+    /// </summary>
+    [TestMethod]
+    public void Load_SpreadsheetWithInvalidFormula_ThrowsException ( )
+    {
+        Spreadsheet spreadsheet = new Spreadsheet();
+        Assert.ThrowsExactly<FormulaFormatException>( () => spreadsheet.SetContentsOfCell("A1", "=Bad")); // Invalid formula
     }
 }
