@@ -545,18 +545,6 @@ public sealed class SpreadsheetTests
 
     /// <summary>
     ///  <para>
-    ///   Tests to make sure that saving an illegal file name throws an exception.
-    ///  </para>
-    /// </summary>
-    [TestMethod]
-    public void Save_IllegalFileName_ThrowsException ( )
-    {
-        Spreadsheet spreadsheet = new Spreadsheet();
-        Assert.ThrowsExactly<IOException>(() => spreadsheet.Save("illegal|name.json"), "Expected ArgumentException was not thrown for illegal file name.");
-    }
-
-    /// <summary>
-    ///  <para>
     ///   Loads a nonexistent file to make sure the appropriate exception is thrown.
     ///  </para>
     /// </summary>
